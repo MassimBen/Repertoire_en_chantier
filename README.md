@@ -390,70 +390,87 @@ cd ../cnam_dbt && dbt build --target prod
 - [ ] dbt docs générée et accessible ou versionnée
 
 ---
+Voici le README régénéré avec la section **« Positionnement du projet » complétée**. J’ai conservé le reste du contenu et ajouté une présentation claire de la portée du projet, des compétences démontrées et de ses limites.
 
-# 🏥 Projet principal — Synthea avec Kestra, Dataproc et dbt Fusion
+````markdown
+# Projet principal — Synthea + Airflow + Dataproc + dbt Fusion
 
-**Repo :** `DEHUB/01-synthea-kestra-dataproc-dbt/`  
-**Période :** octobre–novembre 2026  
-**Stack :** Kestra, Dataproc Serverless, PySpark, Google Cloud Storage, BigQuery, dbt Fusion
+> **À faire sur GitHub :** remplacer Kestra par Airflow partout dans le projet.
 
-## 🎯 Objectif
+## Informations générales
 
-Construire un pipeline de données de santé de bout en bout à partir des données synthétiques Synthea. Kestra orchestre les étapes, Dataproc exécute les traitements PySpark, GCS conserve les fichiers et BigQuery héberge les tables analytiques. dbt Fusion, installé et exécuté localement, construit les modèles SQL dans BigQuery et teste leur qualité.
+| Élément | Détail |
+|---|---|
+| **Nom du dépôt** | `DEHUB/01-synthea-airflow-dataproc-dbt/` |
+| **Période** | Octobre–novembre 2026 |
+| **Technologies** | Airflow, Dataproc Serverless, PySpark, Google Cloud Storage (GCS), BigQuery et dbt Fusion |
+
+**Objectif :** construire un pipeline de données de santé de bout en bout à partir des données synthétiques Synthea.
+
+- **Airflow** orchestre les étapes.
+- **Dataproc** exécute les traitements PySpark.
+- **GCS** stocke les fichiers bruts et préparés.
+- **BigQuery** héberge les tables de staging et les modèles analytiques.
+- **dbt Fusion** s’exécute localement et transforme les données dans BigQuery.
+
+## Architecture du pipeline
 
 ```text
 Données synthétiques Synthea
-      ↓
-Google Cloud Storage — fichiers bruts
-      ↓
-Kestra — orchestration
-      ↓
-Dataproc Serverless — jobs PySpark
-      ↓
+        ↓
+Google Cloud Storage — fichiers CSV bruts
+        ↓
+Airflow — orchestration
+        ↓
+Dataproc Serverless — traitements PySpark
+        ↓
 Google Cloud Storage — données nettoyées en Parquet
-      ↓
+        ↓
 BigQuery — tables de staging
-      ↓
+        ↓
 dbt Fusion exécuté en local — modèles SQL et tests
-      ↓
-BigQuery — tables analytiques
+        ↓
+BigQuery — tables analytiques finales
 ```
 
-## 📥 Récupérer les données Synthea
+## Récupérer les données Synthea
 
-Synthea est un générateur de dossiers médicaux synthétiques. Pour ce projet, le plus simple est de télécharger un **jeu d’exemple au format CSV**, puis d’envoyer les fichiers dans ton bucket GCS.
+Synthea est un générateur de dossiers médicaux synthétiques. Pour commencer, télécharge un jeu d’exemple au format CSV, puis dépose les fichiers dans ton bucket GCS.
 
-- **Page officielle des téléchargements Synthea :** [synthetichealth.github.io/downloads](https://synthetichealth.github.io/downloads.html)
-- **Page officielle Synthea et jeux d’exemple :** [synthetichealth.github.io/synthea](https://synthetichealth.github.io/synthea/)
-- **Code source et instructions pour générer tes propres données :** [github.com/synthetichealth/synthea](https://github.com/synthetichealth/synthea)
+### Liens officiels
 
-La page des téléchargements propose des jeux d’exemple et des archives de plus grande taille. Pour commencer, prends le jeu **CSV d’exemple** plutôt qu’une grosse archive : il sera plus rapide à téléverser et à traiter pendant le développement. Synthea propose aussi des formats FHIR, mais le CSV est le plus simple pour ce pipeline PySpark–BigQuery. ([synthetichealth.github.io](https://synthetichealth.github.io/synthea/?trk=public_post_comment-text&utm_source=openai))
+- [Page des téléchargements Synthea](https://synthetichealth.github.io/downloads.html)
+- [Page officielle de Synthea et jeux d’exemple](https://synthetichealth.github.io/synthea/)
+- [Dépôt GitHub et instructions pour générer tes propres données](https://github.com/synthetichealth/synthea)
 
-### Quels fichiers récupérer ?
+### Recommandation pour démarrer
 
-Pour les analyses prévues, commence avec ces fichiers CSV :
+Télécharge un jeu d’exemple CSV de petite taille. Il sera plus simple et plus rapide à utiliser pendant le développement qu’une grosse archive.
 
-| Fichier | Contenu | Utilisation dans le projet |
-|---|---|---|
-| `patients.csv` | Identité synthétique, naissance, décès éventuel, sexe, adresse et données démographiques | Dimension patients, répartition par âge ou région |
-| `encounters.csv` | Rencontres médicales : dates, type, patient, établissement et coûts selon les champs présents | Faits de rencontres par période |
-| `conditions.csv` | Conditions ou problèmes de santé associés aux patients et aux rencontres | Principales conditions par groupe démographique |
+Tu peux aussi générer toi-même les données avec Synthea. Cela permet de contrôler la taille de la population et de régénérer les données. Vérifie la configuration pour activer l’export CSV si nécessaire.
 
-Tu peux ensuite ajouter :
+### Fichiers à utiliser
 
-| Fichier | Contenu | Utilisation possible |
-|---|---|---|
-| `observations.csv` | Mesures et résultats observés, par exemple certaines valeurs cliniques | Analyses de mesures et indicateurs cliniques |
-| `medications.csv` | Médicaments associés aux patients ou aux rencontres | Analyses de prescriptions |
-| `procedures.csv` | Procédures réalisées | Activité médicale |
-| `organizations.csv` | Organisations ou établissements | Analyses par établissement |
-| `providers.csv` | Professionnels de santé | Analyses par professionnel |
+Pour la première version du projet, commence avec ces trois fichiers :
 
-Les exports Synthea contiennent des données cliniques comme les patients, les rencontres, les conditions, les médicaments et les observations. Les fichiers disponibles et leurs champs peuvent dépendre du jeu téléchargé ou de la configuration utilisée pour générer les données. Vérifie donc les en-têtes des CSV avant de figer ton schéma BigQuery. ([github.com](https://github.com/synthetichealth/synthea?utm_source=openai))
+- **`patients.csv`** — informations synthétiques sur les patients : naissance, sexe, adresse, données démographiques et décès éventuel.  
+  **Utilisation :** dimension patients, calcul de tranches d’âge et analyses par région.
+- **`encounters.csv`** — rencontres médicales : dates, type de rencontre, patient, établissement et autres champs disponibles.  
+  **Utilisation :** analyses du nombre de rencontres par période.
+- **`conditions.csv`** — conditions ou problèmes de santé associés aux patients et aux rencontres.  
+  **Utilisation :** analyse des principales conditions par groupe démographique.
 
-**Recommandation pour une première version :** utilise `patients.csv`, `encounters.csv` et `conditions.csv`. Ce trio permet de réaliser les analyses principales sans alourdir inutilement le projet.
+### Fichiers à ajouter ensuite
 
-Exemple d’organisation locale avant l’envoi vers GCS :
+- `observations.csv` — mesures et résultats observés, par exemple certaines valeurs cliniques.
+- `medications.csv` — médicaments associés aux patients ou aux rencontres.
+- `procedures.csv` — procédures réalisées.
+- `organizations.csv` — organisations ou établissements.
+- `providers.csv` — professionnels de santé.
+
+Les fichiers et les colonnes disponibles peuvent varier selon le jeu téléchargé ou la configuration utilisée pour générer les données. Avant de créer les tables BigQuery, inspecte les en-têtes des CSV et vérifie leurs colonnes.
+
+### Organisation locale suggérée
 
 ```text
 data/
@@ -465,42 +482,75 @@ data/
     └── medications.csv
 ```
 
-Puis, organise les fichiers dans GCS par étape :
+### Organisation suggérée dans GCS
 
 ```text
-gs://<bucket-synthea>/raw/patients/patients.csv
-gs://<bucket-synthea>/raw/encounters/encounters.csv
-gs://<bucket-synthea>/raw/conditions/conditions.csv
+gs://<bucket>/raw/patients/patients.csv
+gs://<bucket>/raw/encounters/encounters.csv
+gs://<bucket>/raw/conditions/conditions.csv
 ```
 
-Si tu veux maîtriser la taille du jeu et pouvoir le régénérer, tu peux aussi **générer les données toi-même** avec Synthea. Le projet permet de définir une population et une graine aléatoire, et propose l’export CSV, qui doit être activé dans la configuration si nécessaire. ([github.com](https://github.com/synthetichealth/synthea?utm_source=openai))
+Pour les premières analyses, le trio `patients.csv`, `encounters.csv` et `conditions.csv` suffit.
 
-> Les données Synthea sont synthétiques : ce ne sont pas des dossiers de vrais patients. Cela en fait un choix adapté à un projet de démonstration, mais elles ne remplacent pas des données cliniques réelles pour tirer des conclusions médicales. ([github.com](https://github.com/synthetichealth/synthea?utm_source=openai))
+> **Attention :** les données Synthea sont synthétiques et ne correspondent pas à de vrais patients. Le projet est destiné à une démonstration technique et ne doit pas servir à tirer des conclusions médicales sur une population réelle.
 
-## 🧰 Rôle des composants
+## Rôle des composants
 
-**Kestra :** orchestre les tâches, leurs dépendances, les reprises et le suivi des exécutions. Il lance les jobs Dataproc, les chargements BigQuery et, si tu automatises cette partie, les commandes dbt.
+### Airflow
 
-**Docker Compose :** lance Kestra localement pour le développement. Spark n’est pas hébergé dans les conteneurs Docker : les jobs PySpark s’exécutent sur Dataproc.
+- Orchestre les différentes tâches et leurs dépendances.
+- Gère les reprises et le suivi des exécutions.
+- Vérifie les fichiers d’entrée.
+- Lance les jobs Dataproc.
+- Peut orchestrer les chargements dans BigQuery.
+- Peut lancer dbt si dbt est installé dans un environnement accessible à Airflow.
 
-**Dataproc Serverless + PySpark :** nettoie et prépare les CSV Synthea, puis écrit les résultats en Parquet dans GCS.
+Les jobs PySpark sont exécutés sur Dataproc, dans Google Cloud.
 
-**Google Cloud Storage :** stocke les fichiers bruts et les résultats préparés.
+### Dataproc Serverless + PySpark
 
-**BigQuery :** accueille les tables de staging chargées depuis GCS, puis les modèles analytiques créés par dbt.
+- Exécute les traitements distribués PySpark à la demande.
+- Nettoie et prépare les données Synthea.
+- Écrit les résultats préparés, idéalement en Parquet, dans GCS.
+- Évite de gérer un cluster Spark permanent pour ce projet de démonstration.
 
-**dbt Fusion :** s’exécute **en local**, depuis ton environnement de développement. Il se connecte à BigQuery pour y exécuter les modèles SQL et les tests.
+### Google Cloud Storage (GCS)
 
-> **À retenir :** dbt Fusion ne s’exécutera pas automatiquement sur ton ordinateur simplement parce que Kestra a terminé les jobs Dataproc. Pour cette première version, tu peux exécuter le flow Kestra, puis lancer dbt Fusion localement. L’automatisation complète pourra être ajoutée ensuite en faisant exécuter dbt par Kestra dans un environnement approprié.
+- Stocke les fichiers CSV bruts.
+- Stocke les fichiers préparés en Parquet.
+- Sépare les données par étape, par exemple `raw/` et `curated/`.
 
-## 📁 Organisation du dépôt
+### BigQuery
+
+- Héberge les tables de staging chargées à partir des fichiers préparés.
+- Exécute les modèles analytiques construits par dbt.
+- Permet d’interroger les données et de connecter un tableau de bord.
+
+### dbt Fusion
+
+- Est installé et exécuté localement.
+- Se connecte à BigQuery.
+- Construit les modèles SQL dans BigQuery.
+- Exécute les tests de qualité et génère la documentation du projet.
+
+> **Important :** dbt Fusion exécuté sur ton ordinateur ne se lance pas automatiquement lorsque Airflow termine un job Dataproc.
+
+Pour la première version :
+
+1. Lance le pipeline Airflow.
+2. Vérifie que les tables de staging sont chargées dans BigQuery.
+3. Exécute dbt Fusion localement pour créer les modèles analytiques.
+
+Une automatisation complète pourra être ajoutée plus tard, en faisant exécuter dbt par Airflow dans un environnement où dbt Fusion est installé et configuré.
+
+## Organisation du dépôt
 
 ```text
-01-synthea-kestra-dataproc-dbt/
+01-synthea-airflow-dataproc-dbt/
 ├── docker-compose.yml
-├── kestra/
-│   └── flows/
-│       └── synthea_pipeline.yml
+├── airflow/
+│   └── dags/
+│       └── synthea_pipeline.py
 ├── spark/
 │   └── jobs/
 │       ├── clean_patients.py
@@ -524,40 +574,128 @@ Si tu veux maîtriser la taille du jeu et pouvoir le régénérer, tu peux aussi
 └── .env.example
 ```
 
-Les identifiants et secrets de connexion ne doivent pas être versionnés. Ajoute la configuration locale dbt contenant des secrets au `.gitignore`, et fournis un fichier d’exemple sans identifiants sensibles.
+### Gestion des secrets
 
-## 🔄 Étapes du pipeline
+Ne versionne pas les clés JSON, mots de passe ou autres secrets.
 
-1. Télécharger le jeu Synthea au format CSV depuis la page officielle, ou générer les données avec le dépôt Synthea.
-2. Sélectionner les fichiers `patients.csv`, `encounters.csv` et `conditions.csv` pour la première version.
-3. Vérifier les en-têtes, le format et la présence des fichiers.
-4. Déposer les CSV dans le dossier `raw/` du bucket GCS.
-5. Lancer depuis Kestra les jobs PySpark sur Dataproc Serverless.
-6. Nettoyer les données : types, valeurs manquantes, doublons et règles de qualité.
-7. Écrire les résultats préparés en Parquet dans `gs://<bucket>/curated/`.
-8. Charger les fichiers préparés dans des tables de staging BigQuery.
-9. Exécuter localement dbt Fusion pour construire les modèles analytiques dans BigQuery.
-10. Lancer les tests dbt et consulter les résultats, les logs et les états d’exécution.
+- Ajoute au `.gitignore` les fichiers locaux contenant des secrets.
+- Fournis un fichier d’exemple sans identifiants sensibles.
+- Configure les permissions nécessaires pour accéder à GCS, Dataproc et BigQuery.
 
-## 📈 Analyses à présenter
+## Étapes du pipeline
 
-- Nombre de patients par tranche d’âge ou région.
+1. Télécharge le jeu Synthea au format CSV depuis la page officielle, ou génère tes propres données.
+2. Pour la première version, sélectionne :
+   - `patients.csv`
+   - `encounters.csv`
+   - `conditions.csv`
+3. Vérifie les fichiers :
+   - présence des fichiers attendus ;
+   - format CSV lisible ;
+   - en-têtes présents ;
+   - colonnes attendues disponibles.
+4. Dépose les fichiers dans le dossier `raw/` du bucket GCS.
+5. Lance depuis Airflow les jobs PySpark sur Dataproc Serverless.
+6. Nettoie et prépare les données :
+   - vérifie et convertis les types ;
+   - traite les valeurs manquantes ;
+   - supprime ou contrôle les doublons ;
+   - applique des règles simples de qualité ;
+   - vérifie les volumes traités.
+7. Écris les résultats préparés au format Parquet dans un dossier `curated/` de GCS.
+8. Charge les fichiers préparés dans des tables de staging BigQuery.
+9. Exécute dbt Fusion localement pour créer les modèles analytiques dans BigQuery.
+10. Lance les tests dbt et vérifie les résultats.
+11. Consulte les logs et les états des exécutions Airflow.
+12. Interroge les tables finales dans BigQuery ou connecte-les à un tableau de bord.
+
+## Analyses à présenter
+
+- Nombre de patients par tranche d’âge.
+- Nombre de patients par région.
 - Nombre de rencontres médicales par période.
 - Principales conditions médicales par groupe démographique.
-- Contrôles de qualité : doublons, champs manquants et volumes traités.
-- Tests dbt sur les clés uniques, les valeurs non nulles et les relations entre modèles.
+- Contrôles de qualité :
+  - nombre de doublons ;
+  - nombre de champs manquants ;
+  - nombre de lignes traitées ;
+  - volumes avant et après nettoyage.
+- Tests dbt :
+  - clés uniques ;
+  - valeurs obligatoires non nulles ;
+  - relations entre modèles ;
+  - valeurs acceptées, si pertinent.
 
-## ✅ Livrables portfolio
+## Livrables portfolio
 
-- Un dépôt Git contenant les flows Kestra, les scripts PySpark et le projet dbt.
-- Un `docker-compose.yml` permettant de lancer Kestra localement.
-- Un README contenant les liens vers Synthea, les fichiers sélectionnés, l’architecture et les instructions.
-- Un schéma du pipeline et des captures des exécutions Kestra.
-- Des résultats de tests dbt et des exemples de requêtes ou un tableau de bord BigQuery.
-- Une description claire des choix d’exécution : données Synthea en CSV, PySpark sur Dataproc et dbt Fusion lancé localement.
+- Un dépôt Git contenant :
+  - les DAGs Airflow ;
+  - les scripts PySpark ;
+  - le projet dbt ;
+  - les tests.
+- Un `docker-compose.yml` permettant de lancer Airflow localement.
+- Un README expliquant :
+  - l’architecture ;
+  - les liens pour récupérer les données Synthea ;
+  - les fichiers sélectionnés ;
+  - les étapes de traitement ;
+  - la configuration de l’environnement ;
+  - les commandes pour exécuter dbt localement ;
+  - les choix techniques.
+- Un schéma du pipeline.
+- Des captures des exécutions Airflow.
+- Les résultats des tests dbt.
+- Des exemples de requêtes BigQuery ou un petit tableau de bord.
+- Une présentation du fonctionnement général :
+  - Airflow orchestre le pipeline ;
+  - PySpark s’exécute sur Dataproc ;
+  - GCS stocke les fichiers ;
+  - BigQuery héberge les tables ;
+  - dbt Fusion tourne localement et transforme les données dans BigQuery.
 
-## 📌 Positionnement du projet
+## Positionnement du projet
 
-Tu montres que tu sais combiner orchestration, calcul distribué avec PySpark, stockage cloud, entrepôt BigQuery et transformations analytiques avec dbt Fusion.
+Ce projet est un **projet de portfolio orienté ingénierie des données**. Il montre comment concevoir et réaliser un pipeline de données de santé, depuis des fichiers CSV bruts jusqu’à des tables analytiques prêtes à être interrogées.
 
-**Docker sert à lancer Kestra en local.** Dataproc est le service cloud qui exécute Spark. **dbt Fusion reste local** dans cette version, mais transforme les données directement dans BigQuery. Pour démarrer simplement, télécharge les CSV Synthea et utilise `patients.csv`, `encounters.csv` et `conditions.csv`.
+### Ce que le projet démontre
+
+- La conception d’une architecture de données sur Google Cloud.
+- L’orchestration de tâches et de dépendances avec Airflow.
+- Le traitement de données distribuées avec PySpark sur Dataproc Serverless.
+- L’organisation des données dans GCS selon leurs étapes de traitement, notamment `raw/` et `curated/`.
+- Le chargement et l’exploitation de données dans BigQuery.
+- La transformation de données avec dbt Fusion.
+- La mise en place de contrôles de qualité et de tests dbt.
+- La documentation d’un projet, la gestion des configurations et la protection des secrets.
+- La création d’analyses à partir de tables préparées et de modèles analytiques.
+
+### Périmètre de la première version
+
+La première version privilégie un pipeline compréhensible et démontrable :
+
+- trois fichiers d’entrée : `patients.csv`, `encounters.csv` et `conditions.csv` ;
+- des traitements PySpark exécutés sur Dataproc Serverless ;
+- des données préparées stockées au format Parquet dans GCS ;
+- des tables de staging dans BigQuery ;
+- des modèles analytiques et des tests exécutés avec dbt Fusion en local.
+
+Dans cette version, dbt Fusion n’est pas automatiquement déclenché par Airflow. L’exécution locale permet de développer et de valider les modèles analytiques avant d’envisager une automatisation complète.
+
+### Limites et précautions
+
+- Les données sont synthétiques et ne représentent pas des patients réels.
+- Les analyses servent à démontrer des compétences techniques ; elles ne constituent pas des résultats médicaux ou épidémiologiques.
+- Les fichiers et leurs colonnes peuvent varier selon le jeu Synthea utilisé. Il faut inspecter les CSV avant de définir les schémas et les transformations.
+- La configuration et les coûts des services Google Cloud doivent être maîtrisés pendant les essais.
+- Les clés, mots de passe et autres identifiants sensibles ne doivent jamais être ajoutés au dépôt Git.
+
+### Évolutions possibles
+
+- Ajouter les fichiers `observations.csv`, `medications.csv`, `procedures.csv`, `organizations.csv` et `providers.csv`.
+- Ajouter des contrôles de qualité et des métriques détaillés à chaque étape du pipeline.
+- Automatiser l’exécution de dbt depuis Airflow, dans un environnement où dbt Fusion est installé et configuré.
+- Mettre en place des alertes en cas d’échec ou de données invalides.
+- Ajouter un tableau de bord connecté aux tables analytiques BigQuery.
+- Documenter les coûts, les choix d’architecture et les pistes d’optimisation.
+````
+Query. Pour démarrer simplement, télécharge les CSV Synthea et utilise `patients.csv`, `encounters.csv` et `conditions.csv`.
