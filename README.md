@@ -391,7 +391,7 @@ cd ../cnam_dbt && dbt build --target prod
 
 ---
 
-# Projet Synthea + Kestra + Dataproc + dbt Fusion
+# Projet Synthea + Kestra + Dataproc + dbt Fusion ( faire d'abord sans automatisation de dbt avec kestra puis teser avec )
 
 > Pipeline de données de santé synthétiques de bout en bout : **Kestra** orchestre les traitements, **Dataproc Serverless** exécute PySpark, **GCS** stocke les fichiers, **BigQuery** héberge les tables et **dbt Fusion** construit les modèles analytiques.
 
