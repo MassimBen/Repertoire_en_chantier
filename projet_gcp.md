@@ -1,34 +1,31 @@
-# VERSION COMPLÈTE
+# VERSION COMPLÈTE — PROJETS SYNTHEA SUR GOOGLE CLOUD
 
-Les deux projets ci-dessous sont séparés par **batch** et **streaming**, comme les cours Google Cloud prévus dans ton programme. Le parcours Data Engineer répertorie notamment *Building Batch Data Pipelines on Google Cloud*, *Building Resilient Streaming Analytics Systems on Google Cloud* et *Serverless Data Processing with Dataflow*. ([cloud.google.com](https://cloud.google.com/learn/training/data-engineering-and-analytics?authuser=117&utm_source=openai))
+Les deux projets couvrent les volets **batch** et **streaming** du parcours Google Cloud Data Engineer.
 
-**À noter :** Dataproc, Dataflow, BigQuery et GCS sont les services Google Cloud au cœur des projets. **Kestra et dbt Fusion sont des extensions personnelles** : utiles pour ton portfolio, mais à ne pas présenter comme des outils enseignés par les cours eux-mêmes.
+**Données retenues :** dossiers médicaux synthétiques générés par Synthea. Ils ne décrivent pas de vrais patients et ne doivent pas servir à tirer des conclusions médicales sur une population réelle.
+
+**À noter :** Cloud Composer, Dataproc, Dataflow, Pub/Sub, BigQuery et Cloud Storage sont au cœur des projets. **Dataform** complète le pipeline batch pour les transformations SQL et les assertions. Le streaming est un rejeu simulé à partir de fichiers, et non un flux médical en temps réel.
 
 ---
 
 # 📋 PROJET 1 — PIPELINE BATCH
 
-## 🏥 Synthea Batch Pipeline — Dataproc, PySpark, GCS et BigQuery
+## 🏥 Synthea Batch Pipeline — Cloud Composer, Dataproc, PySpark, GCS, BigQuery et Dataform
 
-| | |
-|:---|:---|
-| **📂 Repo** | `DEHUB/01-synthea-gcp-batch-pipeline/` |
-| **☁️ Projet GCP** | `note` — ton projet Google Cloud principal |
-| **🎯 Objectif** | Construire un pipeline batch reproductible de traitement et d’analyse de données synthétiques |
-| **🧰 Technologies principales** | Google Cloud Storage, Dataproc Serverless, PySpark et BigQuery |
-| **🧰 Extensions portfolio** | Kestra pour l’orchestration ; dbt Fusion exécuté localement pour les modèles SQL et les tests |
+📂 **Dépôt :** `DEHUB/01-synthea-gcp-batch-pipeline/`  
+☁️ **Projet GCP :** `note` — ton projet Google Cloud principal  
+🎯 **Objectif :** construire un pipeline batch reproductible pour traiter et analyser des données synthétiques.  
+🧰 **Technologies :** Cloud Composer (Apache Airflow), Dataproc Serverless, PySpark, Cloud Storage, BigQuery et Dataform.
 
 ## 💡 Pitch recruteur
 
-> « J’ai construit un pipeline batch à partir des données synthétiques Synthea. Les fichiers bruts sont stockés dans Cloud Storage, puis traités avec PySpark sur Dataproc Serverless. Les données préparées sont chargées dans BigQuery pour les analyses. J’ai ajouté Kestra pour orchestrer les étapes et dbt Fusion, exécuté localement, pour créer et tester les modèles analytiques. »
+> « J’ai construit un pipeline batch à partir de dossiers médicaux synthétiques Synthea. Cloud Composer orchestre les étapes, Dataproc Serverless exécute les transformations PySpark et Cloud Storage conserve les fichiers bruts et préparés. Les données sont chargées dans BigQuery, où Dataform gère les modèles SQL, leurs dépendances et les assertions de qualité. »
 
 ## 🎓 Lien avec le parcours Data Engineer
 
-Ce projet met principalement en pratique les thèmes du cours **Building Batch Data Pipelines on Google Cloud** : choix d’un schéma batch, traitement avec Spark sur Dataproc et utilisation de BigQuery. Le parcours Google Cloud mentionne Spark sur Dataproc parmi les technologies abordées dans ce cours. ([cloud.google.com](https://cloud.google.com/blog/topics/training-certifications/google-clouds-data-engineering-learning-path-is-now-updated?utm_source=openai))
+Ce projet met en pratique les compétences de **pipeline batch sur Google Cloud** : stockage des fichiers dans Cloud Storage, traitement avec Spark sur Dataproc et analyse dans BigQuery.
 
-Les cours d’introduction et de modernisation des data lakes et data warehouses apportent le contexte pour concevoir les zones de stockage GCS et l’entrepôt BigQuery. Le lab **Build a Data Warehouse with BigQuery** peut compléter la partie modélisation et analyse. ([cloud.google.com](https://cloud.google.com/learn/training/data-engineering-and-analytics?authuser=117&utm_source=openai))
-
-**Kestra et dbt Fusion ne sont pas requis pour démontrer ces objectifs de cours.** Tu peux les garder comme extensions et indiquer clairement leur rôle.
+Cloud Composer orchestre les tâches du pipeline avec Apache Airflow. Dataform permet de gérer les transformations SQL, leurs dépendances et les contrôles de qualité exécutés dans BigQuery.
 
 ## 🧭 Architecture
 
@@ -37,192 +34,216 @@ Fichiers CSV Synthea
         ↓
 Cloud Storage — zone raw
         ↓
-Dataproc Serverless — jobs PySpark batch
+Cloud Composer — orchestration du DAG
+        ↓
+Dataproc Serverless — traitements PySpark
         ↓
 Cloud Storage — données préparées en Parquet
         ↓
 BigQuery — tables de staging
         ↓
-dbt Fusion local — modèles SQL et tests (extension)
+Dataform — transformations SQL et assertions
         ↓
 BigQuery — tables analytiques
 ```
 
-Kestra peut déclencher et suivre le traitement, mais son ajout ne remplace pas les services Google Cloud étudiés.
-
 ## 📥 Données à récupérer
 
-Synthea produit des dossiers médicaux **synthétiques**, et non des dossiers de vrais patients. Pour une première version, récupère un jeu d’exemple CSV sur le site officiel ou génère un jeu toi-même avec le projet Synthea. Vérifie les fichiers et leurs colonnes avant de définir les schémas BigQuery.
+Synthea produit des dossiers médicaux **synthétiques**. Les fichiers, formats et colonnes disponibles dépendent du jeu choisi.
 
-**Sources officielles :**
+Pour commencer :
 
-- [Téléchargements Synthea](https://synthetichealth.github.io/downloads.html)
-- [Projet Synthea sur GitHub](https://github.com/synthetichealth/synthea)
+☐ Télécharger un petit jeu d’exemple Synthea au format CSV.  
+☐ Examiner les fichiers, leurs colonnes et leurs relations.  
+☐ Noter le jeu utilisé, sa taille, sa version et sa date de téléchargement.  
+☐ Vérifier les en-têtes des fichiers avant de définir les schémas.  
+☐ Déposer les fichiers bruts dans un bucket GCS.
 
-Commence avec ces trois fichiers :
+Sources :
 
-| Fichier | Utilisation |
-|---|---|
-| `patients.csv` | Patients et analyses démographiques |
-| `encounters.csv` | Rencontres médicales et analyses par période |
-| `conditions.csv` | Conditions médicales et analyses par groupe démographique |
-
-Les fichiers disponibles et leurs colonnes peuvent varier selon le jeu et la configuration. Contrôle les en-têtes des CSV téléchargés avant de construire le pipeline.
+• Téléchargements Synthea : https://synthetichealth.github.io/downloads.html  
+• Projet Synthea sur GitHub : https://github.com/synthetichealth/synthea
 
 ## 🔄 Étapes du pipeline
 
-1. Télécharger ou générer les fichiers CSV Synthea.
-2. Vérifier la présence des fichiers, leurs en-têtes et les colonnes attendues.
-3. Déposer les fichiers bruts dans un bucket GCS.
-4. Lancer les jobs PySpark sur Dataproc Serverless.
-5. Contrôler les types, les valeurs manquantes, les doublons et les règles de qualité.
-6. Écrire les fichiers préparés en Parquet dans une zone GCS `curated/`.
+1. Télécharger un jeu Synthea et examiner ses fichiers, colonnes et formats.
+2. Déposer les fichiers sources dans la zone `raw/` de Cloud Storage.
+3. Déclencher le DAG Cloud Composer.
+4. Exécuter les traitements PySpark sur Dataproc Serverless.
+5. Contrôler les schémas, les types, les doublons et les valeurs manquantes.
+6. Écrire les données préparées au format Parquet dans la zone `curated/` de GCS.
 7. Charger les données préparées dans les tables de staging BigQuery.
-8. Exécuter **localement**, si tu conserves cette extension, dbt Fusion pour créer les modèles et lancer les tests.
-9. Consulter les résultats, les journaux et les volumes traités.
+8. Déclencher le workflow Dataform pour créer les tables analytiques et exécuter les assertions.
+9. Comparer les volumes en entrée, en sortie et dans les rejets.
 
 ## 📊 Analyses à présenter
 
-- Nombre de patients par tranche d’âge ou région, si les champs le permettent.
-- Nombre de rencontres médicales par période.
-- Principales conditions médicales par groupe démographique.
-- Nombre de doublons et de champs manquants.
-- Volumes avant et après nettoyage.
-- Lignes traitées ou rejetées et erreurs rencontrées.
+À confirmer selon les fichiers et champs du jeu téléchargé :
 
-Les résultats sont des analyses de **données synthétiques** : ils ne décrivent pas une population réelle.
+• Nombre de patients synthétiques et de ressources par type.  
+• Rencontres médicales par période ou par type.  
+• Répartition des conditions, traitements ou procédures présents dans les fichiers.  
+• Valeurs manquantes et doublons détectés.  
+• Volumes avant et après transformation.  
+• Lignes rejetées et erreurs rencontrées.
 
-## 🧪 Qualité et sécurité
+⚠️ Les résultats servent à démontrer le pipeline et ne décrivent pas une population réelle.
 
-- Vérifier les colonnes obligatoires et leurs types.
-- Tester l’unicité des clés lorsque le grain des données s’y prête.
-- Comparer les volumes source et les volumes traités.
-- Documenter les lignes rejetées plutôt que de les supprimer sans suivi.
-- Ne jamais versionner de clé de compte de service ni de secret.
-- Donner aux identités utilisées uniquement les permissions GCP nécessaires.
+## 🧪 Contrôles qualité
+
+☐ Vérifier les schémas et les types des fichiers.  
+☐ Documenter le grain de chaque fichier et les clés de liaison.  
+☐ Tester l’unicité des clés uniquement lorsqu’elle est justifiée.  
+☐ Comparer les volumes entre les étapes.  
+☐ Documenter les valeurs manquantes et les lignes rejetées.  
+☐ Ajouter des assertions Dataform adaptées aux tables produites.
+
+## 🔐 Configuration et sécurité
+
+Avant l’exécution, configurer le projet GCP, les régions, les buckets, les datasets BigQuery et les permissions nécessaires.
+
+Ne jamais committer de clés de compte de service, de secrets, de fichiers d’identifiants ou de données privées. Utiliser un fichier `.env.example` pour documenter les variables attendues, sans valeurs sensibles.
 
 ## 📁 Organisation du dépôt
 
 ```text
 01-synthea-gcp-batch-pipeline/
 ├── README.md
-├── docker-compose.yml               # Kestra local, si conservé
 ├── .gitignore
 ├── .env.example
-├── kestra/
-│   └── flows/
+├── composer/
+│   └── dags/
+│       └── synthea_batch_pipeline.py
 ├── spark/
 │   └── jobs/
-│       ├── clean_patients.py
-│       ├── prepare_encounters.py
-│       └── prepare_conditions.py
-├── dbt/                              # extension : dbt Fusion local
-│   ├── dbt_project.yml
-│   ├── models/
-│   └── tests/
+│       ├── prepare_patients.py
+│       ├── prepare_clinical_data.py
+│       └── run_quality_checks.py
+├── dataform/
+│   ├── workflow_settings.yaml
+│   ├── definitions/
+│   │   ├── sources/
+│   │   ├── staging/
+│   │   ├── intermediate/
+│   │   └── marts/
+│   └── includes/
 ├── tests/
 └── docs/
     ├── architecture.md
-    └── data_dictionary.md
+    ├── data_dictionary.md
+    └── dataset_limitations.md
 ```
 
 ## ✅ Livrables portfolio
 
-- Dépôt Git avec les jobs PySpark, les configurations et, si utilisé, les flows Kestra.
-- README expliquant l’architecture, les données Synthea, les étapes et les choix techniques.
-- Schéma du pipeline.
-- Résultats de contrôles de qualité.
-- Exemples de requêtes BigQuery ou petit tableau de bord.
-- Captures Kestra si tu utilises Kestra.
-- Modèles et résultats de tests dbt si tu utilises dbt Fusion.
+☐ DAG Cloud Composer exécutable.  
+☐ Jobs PySpark et tests.  
+☐ Données préparées dans GCS et BigQuery.  
+☐ Modèles et assertions Dataform.  
+☐ README décrivant l’architecture, les données et les limites.  
+☐ Dictionnaire de données et description des relations entre fichiers.  
+☐ Résultats des contrôles qualité.  
+☐ Exemples de tables et de requêtes BigQuery.  
+☐ Captures du DAG Composer et du workflow Dataform, sans secrets.
 
-## 📌 Positionnement
+## 📌 Positionnement et coûts
 
-Ce projet démontre surtout tes compétences **batch** : données en fichiers, stockage GCS, traitement Spark sur Dataproc et analyse dans BigQuery. Garde Kestra et dbt Fusion comme des extensions clairement identifiées, et non comme des prérequis du cours.
+Ce projet met en avant **Cloud Composer, Dataproc/PySpark, GCS, BigQuery et Dataform**. Pour un petit jeu Synthea, Composer et Dataproc peuvent être disproportionnés par rapport au volume. Ils restent utiles pour pratiquer les services Google Cloud et présenter les choix d’architecture.
+
+Surveille les coûts et arrête ou supprime les ressources managées après les essais.
 
 ---
 
 # 📋 PROJET 2 — PIPELINE STREAMING
 
-## 📡 Synthetic Health Events Pipeline — Pub/Sub, Dataflow et BigQuery
+## 📡 Synthea Streaming Pipeline — Pub/Sub, Dataflow, Apache Beam et BigQuery
 
-| | |
-|:---|:---|
-| **📂 Repo** | `DEHUB/02-synthea-gcp-streaming-pipeline/` |
-| **☁️ Projet GCP** | `note` — ton projet Google Cloud principal |
-| **🎯 Objectif** | Construire un pipeline de démonstration qui traite des événements synthétiques au fil de leur arrivée |
-| **🧰 Technologies principales** | Pub/Sub, Dataflow, Apache Beam et BigQuery |
-| **🧰 Extension portfolio** | dbt Fusion local, facultatif, pour des modèles analytiques supplémentaires |
+📂 **Dépôt :** `DEHUB/02-synthea-gcp-streaming-pipeline/`  
+☁️ **Projet GCP :** `note` — ton projet Google Cloud principal  
+🎯 **Objectif :** simuler l’arrivée progressive d’événements synthétiques et les traiter avec Dataflow.  
+🧰 **Technologies :** Pub/Sub, Dataflow, Apache Beam et BigQuery.  
+🧰 **Extension facultative :** Dataform pour des transformations SQL ou des contrôles analytiques complémentaires.
 
 ## 💡 Pitch recruteur
 
-> « J’ai développé un pipeline streaming de démonstration. Un générateur produit des événements synthétiques, Pub/Sub les transporte, et Dataflow les valide, les transforme et les écrit dans BigQuery. J’ai ajouté des contrôles sur les événements invalides, les doublons et les volumes afin d’illustrer le suivi et la fiabilité du pipeline. »
+> « J’ai construit une démonstration de pipeline streaming à partir de données synthétiques Synthea. Un générateur rejoue progressivement les enregistrements dans Pub/Sub. Dataflow les valide et les transforme avant de les écrire dans BigQuery. J’ai suivi les volumes reçus, traités et rejetés, ainsi que les erreurs de validation. »
 
 ## 🎓 Lien avec le parcours Data Engineer
 
-Ce projet correspond aux sujets du cours **Building Resilient Streaming Analytics Systems on Google Cloud** : traiter et agréger des flux avec Dataflow, puis stocker les résultats dans BigQuery pour l’analyse. Le cours officiel décrit ce type de chaîne streaming. ([cloud.google.com](https://cloud.google.com/blog/topics/training-certifications/google-clouds-data-engineering-learning-path-is-now-updated?utm_source=openai))
+Ce projet met en pratique les principes d’un pipeline streaming sur Google Cloud : Pub/Sub pour l’ingestion, Dataflow et Apache Beam pour le traitement, puis BigQuery pour le stockage et l’analyse.
 
-Il complète le cours **Serverless Data Processing with Dataflow** et le projet batch en mettant l’accent sur des événements traités à mesure qu’ils arrivent. Le parcours Data Engineer liste ces cours dans son offre actuelle. ([cloud.google.com](https://cloud.google.com/learn/training/data-engineering-and-analytics?authuser=117&utm_source=openai))
+Il complète le projet batch en montrant un mode de traitement différent. Les événements sont toutefois issus d’un rejeu de fichiers et ne proviennent pas d’une source médicale en temps réel.
 
 ## 🧭 Architecture
 
 ```text
-Générateur d’événements synthétiques
+Fichiers Synthea
+        ↓
+Générateur — rejeu progressif
         ↓
 Pub/Sub — réception des messages
         ↓
 Dataflow / Apache Beam — validation et transformation
         ↓
- ┌─────────────────────┴────────────────────┐
- ↓                                          ↓
-BigQuery — événements valides       Sortie de rejet / erreurs
+ ┌─────────────────────┴─────────────────────┐
+ ↓                                           ↓
+BigQuery — événements valides       Messages rejetés / erreurs
         ↓
 Requêtes et tableaux de bord
 ```
 
-Le générateur est une source de test : **ce n’est pas une source de données de santé réelles**.
+📌 Si le générateur lit des fichiers Synthea et publie leurs lignes progressivement, il s’agit d’un **rejeu simulé**, pas d’un flux d’événements médicaux en temps réel.
 
-## 📨 Événements à générer
+## 📨 Données et événements
 
-Définis un schéma JSON simple et documenté, par exemple :
+Le format des événements doit être défini à partir des colonnes réellement présentes dans le jeu Synthea choisi.
 
-- identifiant d’événement ;
-- type d’événement ;
-- identifiant patient synthétique ;
-- horodatage de création ;
-- attributs propres au type d’événement.
+Champs possibles, selon les données disponibles :
 
-Ne publie pas d’informations personnelles réelles. Les identifiants et valeurs doivent être générés pour la démonstration.
+• Identifiant synthétique du patient.  
+• Type d’événement ou de ressource.  
+• Date ou période de l’événement.  
+• Diagnostic, traitement ou procédure, si présent dans le jeu.  
+• Métadonnées de rejeu, comme l’heure d’envoi ou l’identifiant du lot.
+
+Ne crée pas de champs cliniques qui ne sont pas présents dans les données. Documente le format JSON et fais-le correspondre au schéma BigQuery.
 
 ## 🔄 Étapes du pipeline
 
-1. Définir le schéma des événements et les règles de validation.
-2. Générer des événements synthétiques valides et invalides.
-3. Publier les messages valides et invalides dans Pub/Sub.
-4. Traiter le flux avec Dataflow et Apache Beam.
-5. Valider les champs obligatoires, les types et les horodatages.
-6. Écrire les événements valides dans BigQuery.
-7. Séparer ou signaler les messages invalides pour les inspecter.
-8. Comparer les volumes publiés, traités, rejetés et écrits.
-9. Tester les doublons, les erreurs et le redémarrage du traitement.
+1. Choisir un jeu Synthea et examiner son schéma.
+2. Définir un format de message JSON à partir des champs disponibles.
+3. Créer un générateur qui publie progressivement les enregistrements dans Pub/Sub.
+4. Ajouter des cas de test : champs manquants, formats invalides et doublons.
+5. Traiter les messages avec Dataflow et Apache Beam.
+6. Valider les champs obligatoires, les types, les dates et les formats.
+7. Écrire les événements valides dans BigQuery.
+8. Séparer ou signaler les messages invalides.
+9. Comparer les volumes sources, publiés, traités et rejetés.
+10. Tester les erreurs et la reprise du traitement.
 
 ## 📊 Analyses à présenter
 
-- Nombre d’événements par type et par période.
-- Volumes reçus, traités et rejetés.
-- Répartition des erreurs de validation.
-- Doublons détectés.
-- Délai entre émission et traitement, si les horodatages le permettent.
-- Indicateurs d’exécution et coûts de la démonstration.
+• Événements reçus, traités et rejetés.  
+• Événements par type ou période, selon les champs disponibles.  
+• Erreurs de validation les plus fréquentes.  
+• Doublons détectés.  
+• Délai observé pendant le rejeu.  
+• Débit de rejeu, hypothèses et limites de la démonstration.
+
+⚠️ Le délai observé correspond à la simulation, pas à la latence d’un système réel.
 
 ## 🧪 Qualité et fiabilité
 
-- Vérifier que les champs obligatoires sont présents.
-- Contrôler le format et la validité des horodatages.
-- Documenter le traitement des messages invalides.
-- Tester des événements dupliqués et des événements arrivant en retard.
-- Comparer le nombre de messages publiés et les sorties BigQuery.
-- Documenter les limites, la supervision et les hypothèses de coût.
+☐ Vérifier les champs obligatoires et leurs types.  
+☐ Tester les messages mal formés et les doublons.  
+☐ Documenter le traitement des messages invalides.  
+☐ Comparer les volumes source, publiés, traités et rejetés.  
+☐ Documenter la vitesse de rejeu et les hypothèses de coût.  
+☐ Ne pas présenter le rejeu comme un flux clinique réel.
+
+## 🔐 Sécurité
+
+Ne pas inclure de secrets, de clés de compte de service ou de fichiers d’identifiants dans le dépôt. Utiliser un fichier `.env.example` pour documenter les variables de configuration, sans valeurs sensibles.
 
 ## 📁 Organisation du dépôt
 
@@ -232,30 +253,31 @@ Ne publie pas d’informations personnelles réelles. Les identifiants et valeur
 ├── .gitignore
 ├── .env.example
 ├── generator/
-│   └── events/
+│   └── replay_synthea.py
 ├── dataflow/
 │   ├── pipeline/
 │   └── tests/
-├── dbt/                              # extension facultative
-│   ├── dbt_project.yml
-│   ├── models/
-│   └── tests/
+├── dataform/                 # extension facultative
+│   ├── workflow_settings.yaml
+│   └── definitions/
 ├── docs/
 │   ├── architecture.md
-│   ├── event_schema.md
-│   └── reliability_and_costs.md
+│   ├── message_schema.md
+│   └── replay_and_limitations.md
 └── tests/
 ```
 
 ## ✅ Livrables portfolio
 
-- Dépôt Git avec le générateur, le pipeline Dataflow et les tests.
-- README avec le schéma d’événement, les étapes de déploiement et les choix d’architecture.
-- Diagramme Pub/Sub → Dataflow → BigQuery.
-- Exemples de requêtes BigQuery et résultats de contrôles.
-- Description du traitement des erreurs, des doublons et des reprises.
-- Captures ou journaux de démonstration, sans secrets ni données sensibles.
+☐ Générateur de rejeu.  
+☐ Pipeline Dataflow/Apache Beam et tests.  
+☐ Schéma des messages documenté.  
+☐ Tables BigQuery et résultats de validation.  
+☐ Comparaison des volumes publiés, traités et rejetés.  
+☐ README précisant que le flux est simulé à partir de données Synthea.  
+☐ Documentation des erreurs, doublons, reprises et limites.  
+☐ Captures ou journaux de démonstration, sans secrets ni données sensibles.
 
 ## 📌 Positionnement
 
-Ce projet démontre le volet **streaming** du parcours : Pub/Sub pour l’ingestion, Dataflow pour le traitement et BigQuery pour l’analyse. Le projet 1 couvre le batch avec Dataproc et PySpark ; les deux projets sont donc complémentaires plutôt que redondants. ([cloud.google.com](https://cloud.google.com/learn/training/data-engineering-and-analytics?authuser=117&utm_source=openai))
+Le projet batch met l’accent sur **Cloud Composer, Dataproc/PySpark, GCS, BigQuery et Dataform**. Le projet streaming complète le parcours avec **Pub/Sub, Dataflow/Apache Beam et BigQuery**. Il simule l’arrivée progressive de données Synthea plutôt qu’un flux médical en temps réel.
