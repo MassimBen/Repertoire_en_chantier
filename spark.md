@@ -96,3 +96,20 @@ df_taxi.show(5)
 - **Spark UI** sert à observer l’exécution et à diagnostiquer les jobs.
 - **ngrok** est utile uniquement si vous voulez ouvrir Spark UI depuis le navigateur; vous pouvez faire des calculs Spark sans lui.
 - Cette configuration est adaptée à l’apprentissage et aux petits essais. Colab reste une seule machine temporaire, pas un cluster Spark robuste pour de gros traitements. L’article vise lui aussi surtout les tests rapides et l’apprentissage. ([levelup.gitconnected.com](https://levelup.gitconnected.com/launch-spark-on-google-colab-and-connect-to-sparkui-342cad19b304?gi=d70beacaa31b))
+
+
+
+
+Oui, **sans ngrok**, vous pouvez essayer le proxy intégré à Colab pour ouvrir Spark UI. Le port par défaut est `4040`. Dans Colab, la fonction `serve_kernel_port_as_iframe` est préférable à `serve_kernel_port_as_window`, cette dernière étant signalée comme obsolète. ([github.com](https://github.com/googlecolab/colabtools/blob/main/google/colab/output/_util.py?utm_source=openai))
+
+Après avoir créé votre session Spark et exécuté au moins une commande, lancez cette cellule :
+
+```python
+from google.colab import output
+
+output.serve_kernel_port_as_iframe(4040, path="/jobs/")
+```
+
+Si Spark a choisi un autre port — par exemple parce que `4040` était déjà occupé — vérifiez le port indiqué dans les journaux de démarrage, puis remplacez `4040` dans le code.
+
+**À noter :** l’accès via le proxy Colab peut ne pas fonctionner selon le navigateur ou les changements de sécurité de Colab. L’API de Colab avertit que l’ancienne méthode d’ouverture dans un nouvel onglet peut être affectée par ces changements. ([github.com](https://github.com/googlecolab/colabtools/issues/4738?utm_source=openai)) Si l’iframe ne s’affiche pas, vous pouvez toujours consulter Spark UI dans les journaux ou utiliser un tunnel comme ngrok.
