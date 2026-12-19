@@ -113,3 +113,24 @@ output.serve_kernel_port_as_iframe(4040, path="/jobs/")
 Si Spark a choisi un autre port — par exemple parce que `4040` était déjà occupé — vérifiez le port indiqué dans les journaux de démarrage, puis remplacez `4040` dans le code.
 
 **À noter :** l’accès via le proxy Colab peut ne pas fonctionner selon le navigateur ou les changements de sécurité de Colab. L’API de Colab avertit que l’ancienne méthode d’ouverture dans un nouvel onglet peut être affectée par ces changements. ([github.com](https://github.com/googlecolab/colabtools/issues/4738?utm_source=openai)) Si l’iframe ne s’affiche pas, vous pouvez toujours consulter Spark UI dans les journaux ou utiliser un tunnel comme ngrok.
+
+
+
+# Arrêter la session Spark
+spark.stop()
+
+# Vérifier qu'elle est bien arrêtée : cette commande devrait échouer
+spark.range(1).show()
+
+# Redémarrer Spark
+from pyspark.sql import SparkSession
+
+spark = (
+    SparkSession.builder
+    .appName("MonApplication")
+    .master("local[*]")
+    .getOrCreate()
+)
+
+# Vérifier que la nouvelle session fonctionne
+spark.range(5).show()
