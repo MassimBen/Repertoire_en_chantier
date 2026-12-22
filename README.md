@@ -390,57 +390,58 @@ cd ../cnam_dbt && dbt build --target prod
 - [ ] dbt docs générée et accessible ou versionnée
 
 ---
-# 📋 CMS SynPUF Pipeline — Kestra + Dataproc + BigQuery + dbt Fusion (GCP)
+# 📋 Open Damir Pipeline — Kestra + Dataproc + BigQuery + dbt Fusion + Terraform (GCP)
 
 ## 🎯 Objectif
 
-Construire un pipeline sur Google Cloud pour ingérer, contrôler et analyser des données synthétiques de bénéficiaires et de remboursements Medicare.
+Construire un pipeline sur Google Cloud pour ingérer, contrôler et analyser les dépenses d'assurance maladie françaises à partir de la base ouverte **Open Damir**, un jeu de données volumineux qui justifie l'usage de Spark sur Dataproc.
 
 ## 📌 Informations générales
 
 | Élément | Valeur |
 | --- | --- |
-| Dépôt | `DEHUB/01-cms-synpuf-kestra-dataproc-bigquery-dbt/` |
+| Dépôt | `DEHUB/01-opendamir-kestra-dataproc-bigquery-dbt/` |
 | Environnement | Google Cloud |
 | Projet GCP | `note` (remplacer par l'identifiant réel du projet) |
-| Jeu de données | CMS Medicare Claims Synthetic Public Use Files (SynPUF) |
+| Jeu de données | Open Damir : base complète sur les dépenses d'assurance maladie interrégimes |
 | Technologies | Kestra, Dataproc (Spark), BigQuery, dbt Fusion, Terraform |
-| Stockage | Bucket Cloud Storage pour les fichiers bruts ; datasets BigQuery `cms_raw` (brut) et `cms_mart` (analytique) |
+| Stockage | Bucket Cloud Storage pour les fichiers bruts ; datasets BigQuery `damir_raw` (brut) et `damir_mart` (analytique) |
 
 ## 💬 Pitch recruteur
 
-> « J'ai construit un pipeline cloud à partir de données synthétiques CMS Medicare SynPUF. L'infrastructure GCP — bucket Cloud Storage, datasets BigQuery, comptes de service et Dataproc — est provisionnée avec Terraform. Kestra orchestre les étapes, Dataproc ingère et prépare les données avec Spark, BigQuery stocke les données brutes et analytiques, et dbt Fusion crée les modèles analytiques et exécute les tests de qualité. »
+> « J'ai construit un pipeline cloud sur Google Cloud à partir d'Open Damir, la base ouverte interrégimes des dépenses d'assurance maladie de l'Assurance Maladie française. L'infrastructure GCP — bucket Cloud Storage, datasets BigQuery, comptes de service et Dataproc — est provisionnée avec Terraform. Kestra orchestre les étapes, Dataproc ingère et prépare les fichiers mensuels volumineux avec Spark, BigQuery stocke les données brutes et analytiques, et dbt Fusion crée les modèles analytiques et exécute les tests de qualité. »
 
 ## 📥 Données à récupérer
 
-- [ ] Télécharger les fichiers CMS Medicare SynPUF et leur documentation depuis le site du CMS.
-- [ ] Choisir un sous-ensemble adapté au développement.
-- [ ] Examiner les fichiers, les colonnes, les formats et les clés de liaison avant de concevoir les modèles.
+- [ ] Télécharger les fichiers mensuels Open Damir depuis data.gouv.fr : <https://www.data.gouv.fr/datasets/open-damir-base-complete-sur-les-depenses-dassurance-maladie-interregimes>
+- [ ] Consulter la présentation officielle sur le site de l'Assurance Maladie : <https://www.assurance-maladie.ameli.fr/etudes-et-donnees/open-damir-depenses-sante-interregimes>
+- [ ] Télécharger la documentation des variables (environ 55 variables, 6 axes d'analyse : régime, spécialité/CZP, catégorie de prestation, date, grand argentier, zone de prescription).
+- [ ] Choisir un périmètre d'années adapté au développement, puis l'élargir : les fichiers annuels sont volumineux (plusieurs centaines de Mo à plusieurs Go en CSV), ce qui justifie Spark sur Dataproc.
+- [ ] Examiner les fichiers, les colonnes, les formats et les clés avant de concevoir les modèles.
 - [ ] Téléverser les fichiers sources dans le bucket Cloud Storage (`data/raw`).
+- [ ] Noter la date de téléchargement, le millésime et le nom exact des fichiers retenus.
 
-> ⚠️ Les SynPUF sont des données synthétiques utiles pour tester un pipeline. Elles ne permettent pas de tirer des conclusions fiables sur la population Medicare réelle.
-
-🔗 **Page officielle du CMS :** <https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files>
-Consulter la section **Downloads** pour accéder aux fichiers et à la documentation.
+> ⚠️ Open Damir contient des données **agrégées** de remboursements : aucun patient n'est identifiable et les montants sont soumis aux règles de diffusion. La base couvre les soins de ville des professions libérales et ne décrit pas l'hospitalisation publique.
 
 ## 🗂️ Données à examiner
 
-Selon les fichiers disponibles, repérer les données concernant :
+Selon les variables réellement présentes dans les fichiers téléchargés :
 
-- [ ] Les bénéficiaires ou inscriptions.
-- [ ] Les réclamations hospitalières.
-- [ ] Les soins ambulatoires.
-- [ ] Les réclamations de médecins et autres professionnels.
-- [ ] Les médicaments ou prescriptions, si inclus.
+- [ ] La date de paiement ou de liquidation et le type de flux, qui définissent le grain mensuel des données.
+- [ ] Le régime d'assurance (régime, caisse) et le grand argentier, qui permettent les comparaisons interrégimes.
+- [ ] La spécialité du prescripteur et la zone de prescription (CZP), à traiter comme des codes textuels.
+- [ ] La catégorie et la nature de prestation (consultations, médicaments, LPP, ATIH, etc.).
+- [ ] Les montants : base de remboursement, montants remboursés, montants dépensés, honoraires, taux de remboursement.
+- [ ] Les quantités et le nombre de bénéficiaires, en vérifiant leur définition exacte dans la documentation.
 
-> ⚠️ Les noms des fichiers et les colonnes peuvent varier. Vérifier la documentation et les en-têtes avant de définir les tables.
+> ⚠️ Les variables et leur libellé peuvent évoluer entre millésimes. Vérifier la documentation de l'année utilisée avant de définir les tables, et ne jamais supposer la présence d'une variable sans l'avoir constatée.
 
 ## 🧭 Architecture
 
 ```text
 Terraform — provisionnement GCP : bucket, datasets, Dataproc, comptes de service et IAM
         ↓
-Fichiers CMS Medicare SynPUF
+Fichiers mensuels Open Damir (CSV)
         ↓
 Cloud Storage — bucket des données brutes
         ↓
@@ -448,11 +449,11 @@ Kestra — orchestration
         ↓
 Dataproc — jobs Spark : ingestion et préparation
         ↓
-BigQuery — dataset brut, cms_raw
+BigQuery — dataset brut, damir_raw
         ↓
 dbt Fusion — modèles SQL et tests
         ↓
-BigQuery — dataset analytique, cms_mart
+BigQuery — dataset analytique, damir_mart
 ```
 
 ## 🛠️ Infrastructure as Code — Terraform
@@ -462,8 +463,8 @@ L'infrastructure GCP est décrite en code dans un dossier `terraform/` du dépô
 Ressources provisionnées :
 
 - Activation des API nécessaires (Cloud Storage, BigQuery, Dataproc, Compute Engine, IAM).
-- Bucket Cloud Storage pour les fichiers SynPUF bruts et les fichiers d'audit.
-- Datasets BigQuery `cms_raw` et `cms_mart` (localisation et expiration configurées).
+- Bucket Cloud Storage pour les fichiers Open Damir bruts et les fichiers d'audit.
+- Datasets BigQuery `damir_raw` et `damir_mart` (localisation et expiration configurées).
 - Dataproc : activation du service et, selon l'option retenue, définition d'un cluster éphémère réutilisable ou configuration des jobs Dataproc Serverless.
 - Comptes de service dédiés avec privilèges minimaux : jobs Dataproc, exécution dbt, exécution Kestra.
 - Attribution des rôles IAM correspondants (`roles/dataproc.worker`, `roles/bigquery.dataEditor`, `roles/bigquery.jobUser`, `roles/storage.objectAdmin`, etc.).
@@ -496,10 +497,10 @@ Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret da
 ## 🔄 Étapes du pipeline
 
 - [ ] Provisionner l'infrastructure avec Terraform : API, bucket Cloud Storage, datasets BigQuery et comptes de service (`terraform apply`).
-- [ ] Télécharger les fichiers SynPUF et leur documentation.
-- [ ] Vérifier les fichiers, les en-têtes, les formats et les clés de liaison.
+- [ ] Télécharger les fichiers mensuels Open Damir et la documentation des variables.
+- [ ] Vérifier les fichiers, les en-têtes, les formats, les codes (régime, CZP, prestation) et les unités des montants.
 - [ ] Téléverser les données sources dans le bucket Cloud Storage.
-- [ ] Créer les datasets BigQuery `cms_raw` et `cms_mart` (ou vérifier qu'ils ont bien été créés par Terraform).
+- [ ] Vérifier que les datasets BigQuery `damir_raw` et `damir_mart` ont bien été créés par Terraform.
 - [ ] Lancer des jobs Dataproc (Spark) pour lire les fichiers depuis le bucket, les préparer et les charger dans BigQuery — via un cluster éphémère ou des jobs Dataproc Serverless.
 - [ ] Créer un flow Kestra pour orchestrer les étapes et leurs dépendances.
 - [ ] Utiliser dbt Fusion pour construire les modèles analytiques dans BigQuery.
@@ -508,30 +509,30 @@ Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret da
 
 ## 📊 Analyses à présenter
 
-À adapter aux colonnes réellement disponibles :
+À adapter aux variables réellement disponibles dans les fichiers :
 
-- [ ] Nombre de bénéficiaires par catégorie disponible.
-- [ ] Nombre de réclamations par type et par période.
-- [ ] Montants facturés ou remboursés, si ces champs existent.
-- [ ] Nombre de réclamations par bénéficiaire, si le rapprochement est possible.
-- [ ] Valeurs manquantes, doublons et lignes rejetées.
-- [ ] Volumes avant et après transformation.
+- [ ] Évolution mensuelle et annuelle des montants remboursés, toutes prestations confondues puis par catégorie de prestation.
+- [ ] Comparaison des dépenses entre régimes d'assurance (régime général et régimes complémentaires présents dans la base).
+- [ ] Répartition des dépenses par spécialité prescriptrice ou zone de prescription (CZP), si les variables sont présentes.
+- [ ] Montants dépensés, base de remboursement et montants remboursés : cohérence entre ces mesures et calcul des taux effectifs.
+- [ ] Volumes avant et après transformation, lignes rejetées et anomalies détectées.
 
-> ⚠️ Présenter les résultats comme des analyses du jeu synthétique utilisé, et non comme des statistiques réelles sur les bénéficiaires Medicare.
+> ⚠️ Présenter les résultats comme des analyses de la base ouverte utilisée, avec son millésime et son périmètre : elles décrivent des dépenses agrégées de remboursements, pas des parcours individuels de patients.
 
 ## 🧪 Contrôles qualité
 
-- [ ] Vérifier les types et les champs obligatoires à partir de la documentation.
-- [ ] Définir le grain de chaque table avant de tester l'unicité des clés.
-- [ ] Documenter les relations et les clés de rapprochement.
-- [ ] Comparer les volumes à chaque étape.
-- [ ] Distinguer les valeurs manquantes des valeurs égales à zéro.
+- [ ] Vérifier les types et les champs obligatoires à partir de la documentation du millésime utilisé.
+- [ ] Définir le grain de chaque table (par exemple : mois, régime, prestation, spécialité) avant de tester l'unicité des clés.
+- [ ] Traiter les codes de régime, de spécialité et de CZP comme du texte afin de préserver les codes alphanumériques.
+- [ ] Ne jamais remplacer une valeur masquée ou non significative par zéro, et conserver les indicateurs de diffusion de la source.
+- [ ] Vérifier les ruptures de série et les changements de périmètre entre millésimes avant de comparer les années.
+- [ ] Comparer les volumes à chaque étape et distinguer les valeurs manquantes des valeurs égales à zéro.
 - [ ] Ajouter des tests dbt : unicité, non-nullité, relations et valeurs acceptées.
 
 ## 📁 Organisation du dépôt
 
 ```text
-01-cms-synpuf-kestra-dataproc-bigquery-dbt/
+01-opendamir-kestra-dataproc-bigquery-dbt/
 ├── README.md
 ├── docker-compose.yml             # Kestra local, si utilisé
 ├── .gitignore
@@ -540,7 +541,7 @@ Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret da
 │   └── raw/                       # fichiers téléchargés, non versionnés
 ├── kestra/
 │   └── flows/
-│       └── synpuf_pipeline.yml
+│       └── damir_pipeline.yml
 ├── dataproc/
 │   └── jobs/                      # jobs Spark d'ingestion et de préparation
 ├── terraform/
@@ -571,16 +572,19 @@ Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret da
 - [ ] README avec les étapes de configuration GCP (projet, bucket, datasets, authentification) et d'exécution.
 - [ ] Infrastructure reproductible : `terraform apply` recrée l'environnement complet à partir de zéro.
 - [ ] Schéma de l'architecture du pipeline.
-- [ ] Dictionnaire des colonnes utilisées et des clés de liaison.
+- [ ] Dictionnaire des variables Open Damir utilisées et de leurs définitions par millésime.
 - [ ] Résultats des tests et contrôles qualité.
 - [ ] Exemples de requêtes BigQuery et résultats analytiques.
-- [ ] Documentation des limites des données SynPUF.
+- [ ] Documentation des limites d'Open Damir (données agrégées, périmètre de ville, secret statistique, évolutions de variables).
 - [ ] Aucun fichier de données volumineux, mot de passe ni clé de compte de service dans Git.
 
 ## 📌 Positionnement
 
-Projet analytique **cloud sur Google Cloud** utilisant Kestra, Dataproc, BigQuery, dbt Fusion et Terraform. Il met en pratique l'infrastructure as code avec Terraform, l'ingestion et la préparation distribuées avec Spark sur Dataproc, puis la transformation dans BigQuery. Il complète le projet CNAM (Bruin + dbt + BigQuery + Terraform) en couvrant le provisionnement, l'orchestration et le traitement à grande échelle.
+Projet analytique **cloud sur Google Cloud** utilisant Kestra, Dataproc, BigQuery, dbt Fusion et Terraform, appliqué à des données de santé françaises volumineuses. Il met en pratique l'infrastructure as code avec Terraform, l'ingestion et la préparation distribuées avec Spark sur Dataproc — justifiées par la volumétrie des fichiers mensuels Open Damir — puis la transformation dans BigQuery. Il complète le projet CNAM (Bruin + dbt + BigQuery + Terraform) en couvrant le provisionnement, l'orchestration et le traitement à grande échelle sur un thème de santé cohérent.
 
-**Données :** CMS Medicare Claims Synthetic Public Use Files (SynPUF).
+**Données :** Open Damir — base complète sur les dépenses d'assurance maladie interrégimes (Assurance Maladie / SNDS, via data.gouv.fr).
+
+> ⚠️ Rappel : Open Damir est une base **agrégée** de remboursements extraite du SNDS. Elle permet de travailler sur des volumes réels et volumineux, mais ne décrit pas de patients individuels et ne doit pas être interprétée comme des statistiques au niveau des personnes.
+
 
 > ⚠️ Rappel : les données sont **synthétiques** — elles permettent de se familiariser avec la structure des données de réclamations Medicare, mais ne permettent pas de tirer des conclusions fiables sur les bénéficiaires Medicare réels.
