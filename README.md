@@ -390,336 +390,197 @@ cd ../cnam_dbt && dbt build --target prod
 - [ ] dbt docs générée et accessible ou versionnée
 
 ---
+# 📋 CMS SynPUF Pipeline — Kestra + Dataproc + BigQuery + dbt Fusion (GCP)
 
-# Projet Synthea + Kestra + Dataproc + dbt Fusion ( faire d'abord sans automatisation de dbt avec kestra puis teser avec )
+## 🎯 Objectif
 
-> Pipeline de données de santé synthétiques de bout en bout : **Kestra** orchestre les traitements, **Dataproc Serverless** exécute PySpark, **GCS** stocke les fichiers, **BigQuery** héberge les tables et **dbt Fusion** construit les modèles analytiques.
+Construire un pipeline sur Google Cloud pour ingérer, contrôler et analyser des données synthétiques de bénéficiaires et de remboursements Medicare.
 
----
+## 📌 Informations générales
 
-## Présentation
+| Élément | Valeur |
+| --- | --- |
+| Dépôt | `DEHUB/01-cms-synpuf-kestra-dataproc-bigquery-dbt/` |
+| Environnement | Google Cloud |
+| Projet GCP | `note` (remplacer par l'identifiant réel du projet) |
+| Jeu de données | CMS Medicare Claims Synthetic Public Use Files (SynPUF) |
+| Technologies | Kestra, Dataproc (Spark), BigQuery, dbt Fusion, Terraform |
+| Stockage | Bucket Cloud Storage pour les fichiers bruts ; datasets BigQuery `cms_raw` (brut) et `cms_mart` (analytique) |
 
-Ce dépôt présente la construction d’un pipeline de données à partir de fichiers CSV produits par [Synthea](https://synthetichealth.github.io/synthea/), un générateur de dossiers médicaux synthétiques.
+## 💬 Pitch recruteur
 
-Le pipeline prépare les données avec PySpark sur Dataproc Serverless, stocke les résultats en Parquet dans Google Cloud Storage, puis les charge dans BigQuery. Les transformations analytiques et les tests sont exécutés avec dbt Fusion depuis un environnement local.
+> « J'ai construit un pipeline cloud à partir de données synthétiques CMS Medicare SynPUF. L'infrastructure GCP — bucket Cloud Storage, datasets BigQuery, comptes de service et Dataproc — est provisionnée avec Terraform. Kestra orchestre les étapes, Dataproc ingère et prépare les données avec Spark, BigQuery stocke les données brutes et analytiques, et dbt Fusion crée les modèles analytiques et exécute les tests de qualité. »
 
-### Objectifs
+## 📥 Données à récupérer
 
-- Mettre en œuvre une architecture de données cloud de bout en bout.
-- Orchestrer les étapes avec Kestra.
-- Traiter des données distribuées avec PySpark et Dataproc Serverless.
-- Séparer les zones brutes et préparées dans GCS.
-- Charger les données préparées dans BigQuery.
-- Construire des modèles analytiques et des tests avec dbt Fusion.
-- Documenter les contrôles de qualité et le fonctionnement du pipeline.
+- [ ] Télécharger les fichiers CMS Medicare SynPUF et leur documentation depuis le site du CMS.
+- [ ] Choisir un sous-ensemble adapté au développement.
+- [ ] Examiner les fichiers, les colonnes, les formats et les clés de liaison avant de concevoir les modèles.
+- [ ] Téléverser les fichiers sources dans le bucket Cloud Storage (`data/raw`).
 
-### Période du projet
+> ⚠️ Les SynPUF sont des données synthétiques utiles pour tester un pipeline. Elles ne permettent pas de tirer des conclusions fiables sur la population Medicare réelle.
 
-Octobre–novembre 2026.
+🔗 **Page officielle du CMS :** <https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-claims-synthetic-public-use-files>
+Consulter la section **Downloads** pour accéder aux fichiers et à la documentation.
 
----
+## 🗂️ Données à examiner
 
-## Architecture
+Selon les fichiers disponibles, repérer les données concernant :
 
-```text
-Données synthétiques Synthea
-        │
-        ▼
-Google Cloud Storage — fichiers CSV bruts
-        │
-        ▼
-Kestra — orchestration des tâches
-        │
-        ▼
-Dataproc Serverless — traitements PySpark
-        │
-        ▼
-Google Cloud Storage — données préparées en Parquet
-        │
-        ▼
-BigQuery — tables de staging
-        │
-        ▼
-dbt Fusion — transformations et tests
-        │
-        ▼
-BigQuery — modèles analytiques
-```
+- [ ] Les bénéficiaires ou inscriptions.
+- [ ] Les réclamations hospitalières.
+- [ ] Les soins ambulatoires.
+- [ ] Les réclamations de médecins et autres professionnels.
+- [ ] Les médicaments ou prescriptions, si inclus.
 
-### Responsabilités des composants
+> ⚠️ Les noms des fichiers et les colonnes peuvent varier. Vérifier la documentation et les en-têtes avant de définir les tables.
 
-| Composant | Rôle |
-|---|---|
-| **Kestra** | Orchestre les tâches, vérifie les prérequis, lance les traitements et suit les exécutions. |
-| **Dataproc Serverless** | Exécute les jobs PySpark sans nécessiter de cluster Spark permanent. |
-| **PySpark** | Nettoie, vérifie et prépare les fichiers Synthea. |
-| **GCS** | Stocke les données brutes et les fichiers préparés en Parquet. |
-| **BigQuery** | Héberge les tables de staging et les modèles analytiques. |
-| **dbt Fusion** | Exécute localement les transformations SQL, les tests et la génération de documentation. |
-
----
-
-## Données Synthea
-
-Synthea génère des dossiers médicaux synthétiques. Les données utilisées dans ce projet ne représentent pas de vrais patients.
-
-### Sources officielles
-
-- [Téléchargements Synthea](https://synthetichealth.github.io/downloads.html)
-- [Site officiel et jeux d’exemple](https://synthetichealth.github.io/synthea/)
-- [Dépôt GitHub et instructions de génération](https://github.com/synthetichealth/synthea)
-
-Pour commencer, utilise un jeu d’exemple CSV de petite taille ou génère tes propres données. Si tu génères les fichiers, vérifie que l’export CSV est activé dans la configuration Synthea.
-
-### Fichiers de la première version
-
-| Fichier | Description | Utilisation prévue |
-|---|---|---|
-| `patients.csv` | Données démographiques et informations sur les patients. | Dimension patients, tranches d’âge et analyses géographiques. |
-| `encounters.csv` | Rencontres médicales, dates, types et références aux patients. | Analyses du nombre de rencontres par période. |
-| `conditions.csv` | Conditions ou problèmes de santé associés aux patients et aux rencontres. | Analyse des principales conditions par groupe démographique. |
-
-Les colonnes peuvent varier selon la version ou la configuration de Synthea. Inspecte les en-têtes des fichiers avant de définir les schémas et les tables BigQuery.
-
-### Fichiers envisageables pour une extension
-
-- `observations.csv` — mesures ou résultats observés.
-- `medications.csv` — médicaments associés aux patients ou aux rencontres.
-- `procedures.csv` — procédures réalisées.
-- `organizations.csv` — organisations ou établissements.
-- `providers.csv` — professionnels de santé.
-
-### Exemple d’organisation des données
+## 🧭 Architecture
 
 ```text
-data/
-└── synthea/
-    ├── patients.csv
-    ├── encounters.csv
-    ├── conditions.csv
-    ├── observations.csv
-    └── medications.csv
+Terraform — provisionnement GCP : bucket, datasets, Dataproc, comptes de service et IAM
+        ↓
+Fichiers CMS Medicare SynPUF
+        ↓
+Cloud Storage — bucket des données brutes
+        ↓
+Kestra — orchestration
+        ↓
+Dataproc — jobs Spark : ingestion et préparation
+        ↓
+BigQuery — dataset brut, cms_raw
+        ↓
+dbt Fusion — modèles SQL et tests
+        ↓
+BigQuery — dataset analytique, cms_mart
 ```
 
-Dans GCS :
+## 🛠️ Infrastructure as Code — Terraform
+
+L'infrastructure GCP est décrite en code dans un dossier `terraform/` du dépôt et provisionnée avant toute exécution du pipeline.
+
+Ressources provisionnées :
+
+- Activation des API nécessaires (Cloud Storage, BigQuery, Dataproc, Compute Engine, IAM).
+- Bucket Cloud Storage pour les fichiers SynPUF bruts et les fichiers d'audit.
+- Datasets BigQuery `cms_raw` et `cms_mart` (localisation et expiration configurées).
+- Dataproc : activation du service et, selon l'option retenue, définition d'un cluster éphémère réutilisable ou configuration des jobs Dataproc Serverless.
+- Comptes de service dédiés avec privilèges minimaux : jobs Dataproc, exécution dbt, exécution Kestra.
+- Attribution des rôles IAM correspondants (`roles/dataproc.worker`, `roles/bigquery.dataEditor`, `roles/bigquery.jobUser`, `roles/storage.objectAdmin`, etc.).
+
+Arborescence :
 
 ```text
-gs://<bucket>/raw/patients/patients.csv
-gs://<bucket>/raw/encounters/encounters.csv
-gs://<bucket>/raw/conditions/conditions.csv
+terraform/
+├── versions.tf          # version de Terraform et provider google
+├── backend.tf           # état distant dans un bucket GCS
+├── main.tf              # bucket, datasets BigQuery, Dataproc, comptes de service, IAM
+├── variables.tf
+├── outputs.tf           # noms du bucket, des datasets et des comptes de service
+└── envs/
+    ├── dev.tfvars
+    └── prod.tfvars
 ```
 
----
-
-## Fonctionnement du pipeline
-
-### 1. Préparer les données d’entrée
-
-Télécharge ou génère les fichiers Synthea, puis vérifie :
-
-- que les fichiers attendus sont présents ;
-- que les CSV sont lisibles et possèdent des en-têtes ;
-- que les colonnes nécessaires sont disponibles ;
-- que les fichiers sont placés dans les chemins `raw/` prévus dans GCS.
-
-### 2. Déclencher l’orchestration Kestra
-
-Le flow Kestra décrit les tâches et leur ordre d’exécution. Il peut notamment :
-
-- vérifier les fichiers d’entrée ;
-- fournir les paramètres nécessaires aux traitements ;
-- lancer les jobs sur Dataproc Serverless ;
-- suivre leur état et conserver les logs ;
-- orchestrer les chargements vers BigQuery, si cette étape est incluse dans la configuration.
-
-### 3. Traiter les données avec PySpark
-
-Les jobs PySpark lisent les CSV depuis GCS, appliquent les préparations prévues et écrivent les résultats en Parquet dans la zone `curated/`.
-
-Les transformations doivent inclure, selon les colonnes disponibles :
-
-- vérification et conversion des types ;
-- traitement ou signalement des valeurs manquantes ;
-- détection et traitement des doublons ;
-- contrôles simples de cohérence ;
-- suivi des volumes avant et après traitement.
-
-### 4. Charger les tables de staging BigQuery
-
-Les fichiers Parquet préparés sont chargés dans BigQuery. Les tables de staging servent de source aux modèles dbt.
-
-### 5. Construire les modèles avec dbt Fusion
-
-dbt Fusion est exécuté localement dans cette première version. Il transforme les tables de staging en modèles analytiques dans BigQuery et exécute les tests de qualité.
-
-> **Important :** dbt Fusion lancé sur un ordinateur local ne démarre pas automatiquement à la fin du flow Kestra. Le déroulement initial est donc : lancer le pipeline Kestra, vérifier les tables de staging dans BigQuery, puis lancer dbt localement. L’automatisation de dbt pourra être ajoutée ultérieurement dans un environnement où dbt Fusion est installé et configuré.
-
----
-
-## Structure du dépôt
-
-```text
-01-synthea-kestra-dataproc-dbt/
-├── docker-compose.yml
-├── kestra/
-│   └── flows/
-│       └── synthea_pipeline.yml
-├── spark/
-│   └── jobs/
-│       ├── clean_patients.py
-│       ├── prepare_encounters.py
-│       └── prepare_conditions.py
-├── dbt/
-│   ├── dbt_project.yml
-│   ├── models/
-│   │   ├── staging/
-│   │   │   ├── stg_patients.sql
-│   │   │   ├── stg_encounters.sql
-│   │   │   └── stg_conditions.sql
-│   │   └── marts/
-│   │       ├── dim_patients.sql
-│   │       ├── fact_encounters.sql
-│   │       └── condition_indicators.sql
-│   ├── tests/
-│   └── README.md
-├── tests/
-├── data/
-│   └── synthea/
-│       └── .gitkeep
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-Les fichiers de données locaux ne sont pas nécessairement versionnés. Le dossier `data/synthea/` est un emplacement de travail suggéré.
-
----
-
-## Modèles analytiques prévus
-
-Les modèles peuvent être adaptés aux colonnes réellement présentes dans les CSV.
-
-### Staging
-
-- `stg_patients` — données patients préparées pour l’analyse.
-- `stg_encounters` — données des rencontres médicales.
-- `stg_conditions` — conditions associées aux patients ou aux rencontres.
-
-### Modèles analytiques
-
-- `dim_patients` — dimension patient et attributs démographiques.
-- `fact_encounters` — faits de rencontres médicales, analysables par période.
-- `condition_indicators` — indicateurs de conditions par groupe démographique.
-
-### Analyses à présenter
-
-- Nombre de patients par tranche d’âge.
-- Nombre de patients par région, si les champs nécessaires sont présents.
-- Nombre de rencontres médicales par période.
-- Principales conditions par groupe démographique.
-
-Les règles de calcul des tranches d’âge et les regroupements géographiques doivent être documentés dans les modèles ou dans la documentation du projet.
-
----
-
-## Contrôles de qualité
-
-Les traitements et les modèles doivent permettre de suivre, lorsque cela est pertinent :
-
-- le nombre de lignes en entrée et en sortie ;
-- le nombre de doublons détectés ;
-- le nombre de valeurs manquantes dans les champs importants ;
-- les conversions de types effectuées ;
-- les lignes rejetées ou mises à l’écart ;
-- les résultats des tests dbt.
-
-Tests dbt envisagés :
-
-- unicité des clés ;
-- non-nullité des champs obligatoires ;
-- validité des relations entre modèles ;
-- valeurs acceptées, lorsque des domaines de valeurs sont définis.
-
----
-
-## Prérequis et configuration
-
-Ce projet nécessite des outils et des ressources configurés pour l’environnement utilisé, notamment :
-
-- Docker et Docker Compose pour exécuter Kestra localement ;
-- un projet Google Cloud configuré ;
-- un bucket GCS ;
-- l’accès à Dataproc Serverless ;
-- un dataset BigQuery ;
-- les permissions nécessaires pour lire et écrire dans GCS, lancer des jobs Dataproc et accéder à BigQuery ;
-- dbt Fusion installé et configuré localement pour se connecter à BigQuery.
-
-Les paramètres précis dépendent de ton projet Google Cloud et de la configuration du flow. Documente-les dans `.env.example` sous forme de noms de variables et de valeurs fictives, sans identifiants réels.
-
-### Gestion des secrets
-
-Ne versionne jamais :
-
-- les clés de comptes de service JSON ;
-- les mots de passe ;
-- les tokens ;
-- les fichiers `.env` contenant des valeurs réelles ;
-- toute autre information d’authentification sensible.
-
-Ajoute les fichiers sensibles au `.gitignore`. Le fichier `.env.example` doit uniquement présenter les variables attendues avec des valeurs d’exemple non sensibles.
-
----
-
-## Exécution
-
-Les commandes exactes dépendent du `docker-compose.yml`, des flows Kestra et de la configuration dbt du dépôt.
-
-### Démarrer Kestra localement
+Commandes de référence :
 
 ```bash
-docker compose up -d
+terraform init
+terraform plan  -var-file=envs/dev.tfvars
+terraform apply -var-file=envs/dev.tfvars
+terraform destroy -var-file=envs/dev.tfvars   # en fin de projet, pour maîtriser les coûts
 ```
 
-Après le démarrage, ouvre l’interface locale de Kestra, charge ou synchronise le flow `synthea_pipeline.yml`, puis exécute-le avec les paramètres requis.
+Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret dans les fichiers `.tfvars` (identifiants fournis par variables d'environnement ou Secret Manager) ; aucune clé de compte de service versionnée ; privilèges minimaux pour chaque compte de service ; cluster Dataproc détruit après les jobs afin de limiter les coûts.
 
-### Contrôler dbt Fusion
+## 🔄 Étapes du pipeline
 
-Depuis le répertoire `dbt/`, configure la connexion BigQuery pour ton environnement, puis utilise les commandes dbt Fusion prévues par la version installée pour :
+- [ ] Provisionner l'infrastructure avec Terraform : API, bucket Cloud Storage, datasets BigQuery et comptes de service (`terraform apply`).
+- [ ] Télécharger les fichiers SynPUF et leur documentation.
+- [ ] Vérifier les fichiers, les en-têtes, les formats et les clés de liaison.
+- [ ] Téléverser les données sources dans le bucket Cloud Storage.
+- [ ] Créer les datasets BigQuery `cms_raw` et `cms_mart` (ou vérifier qu'ils ont bien été créés par Terraform).
+- [ ] Lancer des jobs Dataproc (Spark) pour lire les fichiers depuis le bucket, les préparer et les charger dans BigQuery — via un cluster éphémère ou des jobs Dataproc Serverless.
+- [ ] Créer un flow Kestra pour orchestrer les étapes et leurs dépendances.
+- [ ] Utiliser dbt Fusion pour construire les modèles analytiques dans BigQuery.
+- [ ] Ajouter des tests de qualité et examiner leurs résultats.
+- [ ] Comparer les volumes sources et traités, et documenter les lignes rejetées.
 
-1. vérifier la configuration du projet ;
-2. construire les modèles ;
-3. exécuter les tests ;
-4. générer la documentation, si souhaité.
+## 📊 Analyses à présenter
 
-Ajoute dans `dbt/README.md` les commandes réellement validées pour l’environnement choisi. Ne place pas de secret dans les commandes ou les fichiers suivis par Git.
+À adapter aux colonnes réellement disponibles :
 
----
+- [ ] Nombre de bénéficiaires par catégorie disponible.
+- [ ] Nombre de réclamations par type et par période.
+- [ ] Montants facturés ou remboursés, si ces champs existent.
+- [ ] Nombre de réclamations par bénéficiaire, si le rapprochement est possible.
+- [ ] Valeurs manquantes, doublons et lignes rejetées.
+- [ ] Volumes avant et après transformation.
 
-## Résultats et livrables portfolio
+> ⚠️ Présenter les résultats comme des analyses du jeu synthétique utilisé, et non comme des statistiques réelles sur les bénéficiaires Medicare.
 
-Le dépôt doit fournir :
+## 🧪 Contrôles qualité
 
-- les flows Kestra ;
-- les scripts PySpark ;
-- le projet dbt et ses tests ;
-- le fichier `docker-compose.yml` ;
-- un README décrivant l’architecture, les données, la configuration et les étapes d’exécution ;
-- un schéma du pipeline ;
-- des exemples de requêtes BigQuery ou un petit tableau de bord ;
-- des captures des exécutions Kestra ;
-- les résultats des tests dbt ;
-- des exemples de contrôles de qualité et de volumes traités.
+- [ ] Vérifier les types et les champs obligatoires à partir de la documentation.
+- [ ] Définir le grain de chaque table avant de tester l'unicité des clés.
+- [ ] Documenter les relations et les clés de rapprochement.
+- [ ] Comparer les volumes à chaque étape.
+- [ ] Distinguer les valeurs manquantes des valeurs égales à zéro.
+- [ ] Ajouter des tests dbt : unicité, non-nullité, relations et valeurs acceptées.
 
-### Points à présenter
+## 📁 Organisation du dépôt
 
-- Kestra orchestre les tâches du pipeline.
-- PySpark traite les données sur Dataproc Serverless.
-- GCS stocke les fichiers bruts et préparés.
-- BigQuery héberge les tables de staging et les modèles analytiques.
-- dbt Fusion s’exécute localement dans cette première version et transforme les données dans BigQuery.
+```text
+01-cms-synpuf-kestra-dataproc-bigquery-dbt/
+├── README.md
+├── docker-compose.yml             # Kestra local, si utilisé
+├── .gitignore
+├── .env.example                   # variables GCP, sans secret
+├── data/
+│   └── raw/                       # fichiers téléchargés, non versionnés
+├── kestra/
+│   └── flows/
+│       └── synpuf_pipeline.yml
+├── dataproc/
+│   └── jobs/                      # jobs Spark d'ingestion et de préparation
+├── terraform/
+│   ├── versions.tf
+│   ├── backend.tf                 # état distant GCS
+│   ├── main.tf                    # bucket, datasets, Dataproc, IAM
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── envs/
+│       ├── dev.tfvars
+│       └── prod.tfvars
+├── dbt/
+│   ├── dbt_project.yml
+│   ├── profiles.example.yml       # exemple de profil BigQuery, sans secret
+│   └── models/
+│       ├── staging/
+│       └── marts/
+├── tests/
+└── docs/
+    ├── architecture.md
+    ├── data_dictionary.md
+    └── dataset_limitations.md
+```
 
----
+## ✅ Livrables portfolio
 
-## Limites et usage des données
+- [ ] Dépôt Git avec le flow Kestra, les jobs Dataproc, le projet dbt et la configuration Terraform.
+- [ ] README avec les étapes de configuration GCP (projet, bucket, datasets, authentification) et d'exécution.
+- [ ] Infrastructure reproductible : `terraform apply` recrée l'environnement complet à partir de zéro.
+- [ ] Schéma de l'architecture du pipeline.
+- [ ] Dictionnaire des colonnes utilisées et des clés de liaison.
+- [ ] Résultats des tests et contrôles qualité.
+- [ ] Exemples de requêtes BigQuery et résultats analytiques.
+- [ ] Documentation des limites des données SynPUF.
+- [ ] Aucun fichier de données volumineux, mot de passe ni clé de compte de service dans Git.
 
-Les données Synthea sont synthétiques et ne correspondent pas à de vrais patients. Ce projet est destiné à une démonstration technique. Il ne doit pas être utilisé pour tirer des conclusions médicales sur une population réelle. Les champs disponibles et les résultats dépendent du jeu de données choisi et de sa configuration.
+## 📌 Positionnement
+
+Projet analytique **cloud sur Google Cloud** utilisant Kestra, Dataproc, BigQuery, dbt Fusion et Terraform. Il met en pratique l'infrastructure as code avec Terraform, l'ingestion et la préparation distribuées avec Spark sur Dataproc, puis la transformation dans BigQuery. Il complète le projet CNAM (Bruin + dbt + BigQuery + Terraform) en couvrant le provisionnement, l'orchestration et le traitement à grande échelle.
+
+**Données :** CMS Medicare Claims Synthetic Public Use Files (SynPUF).
+
+> ⚠️ Rappel : les données sont **synthétiques** — elles permettent de se familiariser avec la structure des données de réclamations Medicare, mais ne permettent pas de tirer des conclusions fiables sur les bénéficiaires Medicare réels.
