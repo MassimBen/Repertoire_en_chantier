@@ -1,10 +1,38 @@
-Ton projet OpenMedic × FINESS constitue une bonne base pour développer tes compétences en **Data Engineering avec Bruin**, tout en capitalisant sur ton expérience professionnelle dans les données de santé.
+# 💊 OpenMedic × FINESS — Pipeline batch de données de santé
 
-Compte tenu de ton objectif de devenir Data Engineer spécialisé GCP, je te recommande de ne pas simplement remplacer Snowflake par Bruin, car ces deux outils ne remplissent pas les mêmes fonctions.
+**Bruin · Polars · Google Cloud Platform**
+
+![Statut](https://img.shields.io/badge/Statut-En%20conception-orange?style=for-the-badge)
+
+![Bruin](https://img.shields.io/badge/Bruin-6741D9?style=for-the-badge)
+![Polars](https://img.shields.io/badge/Polars-0075FF?style=for-the-badge&logo=polars&logoColor=white)
+![Google Cloud Storage](https://img.shields.io/badge/Google_Cloud_Storage-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)
+![BigQuery](https://img.shields.io/badge/BigQuery-4285F4?style=for-the-badge&logo=googlebigquery&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-4479A1?style=for-the-badge)
+![Parquet](https://img.shields.io/badge/Apache_Parquet-50ABF1?style=for-the-badge)
+
+> Projet portfolio en cours de conception : les fonctionnalités et résultats ci-dessous constituent des objectifs de réalisation, pas des résultats déjà obtenus.
+
+| Technologie | Rôle |
+|---|---|
+| Bruin | Orchestration, transformations et qualité |
+| Polars | Préparation et traitement |
+| Google Cloud Storage | Data Lake |
+| BigQuery | Data Warehouse |
+| Python | Ingestion |
+| GitHub Actions | CI/CD |
+
+## Présentation
+
+Ce projet vise à développer des compétences en **Data Engineering avec Bruin**, en capitalisant sur une expérience professionnelle dans les données de santé.
+
+Dans une perspective Data Engineer GCP, Bruin ne remplace pas directement Snowflake : ces outils ne remplissent pas les mêmes fonctions.
 
 Bruin permet de réunir plusieurs fonctionnalités d'ingestion, de transformation, d'orchestration et de qualité des données au sein d'un même framework.
 
-## **1. Modification de la stack technique**
+## Modification de la stack technique
 
 | Technologie initiale | Nouvelle technologie      | Fonction                              |
 | -------------------- | ------------------------- | ------------------------------------- |
@@ -16,21 +44,15 @@ Bruin permet de réunir plusieurs fonctionnalités d'ingestion, de transformatio
 | Tests dbt            | Bruin Data Quality        | Contrôle qualité                      |
 | Documentation dbt    | Bruin + documentation Git | Documentation et dépendances          |
 
-Je retirerais donc Airflow, Snowflake et dbt **uniquement pour ce projet**, afin de véritablement approfondir Bruin plutôt que de multiplier les outils ayant des fonctionnalités similaires.
+Airflow, Snowflake et dbt sont donc retirés **uniquement pour ce projet**, afin d’approfondir Bruin plutôt que de multiplier les outils ayant des fonctionnalités similaires.
 
-Cela te permettra également de consolider tes compétences GCP avant tes deux projets dédiés au traitement batch et streaming prévus dans ton programme Professional Data Engineer.
+Ce projet consolide également les compétences GCP avant deux projets dédiés au traitement batch et streaming du parcours Professional Data Engineer.
 
-## **2. Les compétences Bruin que tu vas développer**
+## Compétences Bruin à développer
 
-J'ai vérifié la documentation technique de Bruin : le framework prend notamment en charge les DataFrames Polars dans ses assets Python, BigQuery, les transformations SQL, les chargements incrémentaux et les tests de qualité natifs.&#x20;
+Le framework prend notamment en charge les DataFrames Polars dans ses assets Python, BigQuery, les transformations SQL, les chargements incrémentaux et les tests de qualité natifs.
 
-[image](https://www.google.com/s2/favicons?domain=https://getbruin.com\&sz=32)
-
-Bruin CLI+2
-
-
-
-| Compétence            | Application dans ton projet                |
+| Compétence            | Application dans le projet                |
 | --------------------- | ------------------------------------------ |
 | Bruin CLI             | Initialisation et exécution du pipeline    |
 | Bruin Python Assets   | Téléchargement et traitement avec Polars   |
@@ -47,51 +69,7 @@ Bruin CLI+2
 
 L'objectif est de maîtriser Bruin comme un véritable framework de Data Engineering, et pas seulement de savoir exécuter quelques commandes.
 
-# **📋 PROJET — PIPELINE BATCH DE DONNÉES DE SANTÉ**
-
-## **💊 OpenMedic × FINESS — Bruin, Polars et Google Cloud**
-
-STACK TECHNIQUE DU PROJET
-
-[Bruin Explained for Beginners: One Tool, One Pipeline | by Daniel Jude | Medium](https://images.openai.com/static-rsc-4/exYGa9RDNgm0UzXfOzDUqXQeSvL-U8HqpOm-jXNWntE_qOvZSdpxkO8V2E0ElIY1642IHrCUvxd1Wzi2cyfylHbX9JgoqC4etu80aB_8bKQc2MqNp6EvTBFsuwqXEK8mM07fcYZ2AmJkPd0m0pr0Fer4qXGxOlO-E3E26CLOHVM?purpose=inline)
-
-**Bruin**
-
-Orchestration
-
-[Python Polars: High-Performance Data Processing and Analysis | by Meng Li | Top Python Libraries | Medium](https://images.openai.com/static-rsc-4/PsrOinOA9P8V3tbw9Kokb9SPnvHIP9--aienDgfbrb6G4FKdqQOssQvej7uA5UxDgeVPBEqfes9kN_LCFErvYS_HrZlwfya9JTjuUX6lYeQi0cwS-hDqquVerM1fXhL6dC66V06PBTtWJr7EXOtIIYzScRIlJMsjP3vkbfjKoZo?purpose=inline)
-
-**Polars**
-
-Traitement
-
-[What is  Google Storage Bucket? Docs, Demo and How to Deploy   | Shakudo](https://images.openai.com/static-rsc-4/ixpt4sQ78F1KBmaVlgN9mHGPJ_STDhY7RqIkKphCgILMOel_1e3W0bi85BotaSayFYYsu7ZG2vmhxC6McAQZ4kiMWOykp4v8Zg9uiREhAyEu9pEM9ipx0QPRlUA_v18-sQA6OdrwNWPHu8yfWLaXSVa1P9COIDgcFi9XtGqte58?purpose=inline)
-
-**GCS**
-
-Data Lake
-
-[Top BigQuery Use Cases & Real-World Examples](https://images.openai.com/static-rsc-4/anF3zbwjpyrzcn2OaFZQb8gX4yRhjK0ciM3cw0qO-5cDZ_n7M7jzFu0jF5cQBsqCZrcmM_u8e_YeM4E185DtlWp6EB7k-Dp4ZMmG28t7upPIbCPNRnoSV-5tPZlFMX6Y3bX1ER4rNlbJ4LU-AAQG-gbVytT90H3NkIwhe_jkrp4?purpose=inline)
-
-**BigQuery**
-
-Data Warehouse
-
-[Memahami Python: Panduan Lengkap untuk Data Science Pemula](https://images.openai.com/static-rsc-4/S5rUCHu1Vm4thSxkUnF-V3HL6o3WlrnQSCAY-oBBs8PuNV2yswFPvZ_7Uhy8UxPpKvIVWdwlm9-5-68e0Vov0BSIrU0QUpF1CYPGfAkhaFYRBWBIJ6MazNGcPaJvhpBxMHxvDsgCbSTI1MHBAmHCtQDqBADIGGC4zy2eFYHGgFA?purpose=inline)
-
-**Python**
-
-Ingestion
-
-[Streamlining your deployment process with Github Actions | by Swathi Devatha | Medium](https://images.openai.com/static-rsc-4/OzxCMcZVfqHqgaGbRp_-0ZDTS0ZxDWRpQ7T2BSBEpjHav2dYCMDW-tDTG8IeA1P2-LK91AYOIZBLO4LHuDOC0lCPYyjklOMAI0ftM5RfPeqMlh9AV4YuMQLYFOVLhPlw_w_X4T7Z8-1yZAbojsDaADU6iSJEzg2xo3j-HhtEp7A?purpose=inline)
-
-**GitHub Actions**
-
-CI/CD
-
-## **📂 DÉPÔT ET ENVIRONNEMENT**
-
-━━━━━━━━━━━━━━━━━━
+## 📂 DÉPÔT ET ENVIRONNEMENT
 
 **Dépôt Git :** `DEHUB/01-openmedic-finess-pipeline/`
 
@@ -107,28 +85,24 @@ CI/CD
 
 **Niveau cible :** Data Engineer Junior / Junior avancé.
 
-## **🎯 OBJECTIFS**
-
-━━━━━━━━━━━━━━━━━━
+## 🎯 OBJECTIFS
 
 Construire un pipeline batch de bout en bout permettant d'ingérer, de préparer, de contrôler, de stocker et d'analyser des données publiques françaises de santé.
 
-- Orchestrer l'intégralité du pipeline avec Bruin.
-- Développer des assets Python, SQL et YAML.
-- Ingérer plusieurs années de données OpenMedic.
-- Traiter des fichiers volumineux avec Polars en mode Lazy.
-- Stocker les données brutes et préparées dans Google Cloud Storage.
-- Charger les données dans BigQuery.
-- Construire une architecture Bronze, Silver et Gold.
-- Mettre en place des chargements incrémentaux et des backfills.
-- Développer des contrôles de qualité natifs avec Bruin.
-- Visualiser les dépendances entre les assets.
-- Automatiser la validation du pipeline avec GitHub Actions.
-- Maîtriser les coûts liés aux traitements cloud.
+- [ ] Orchestrer l'intégralité du pipeline avec Bruin.
+- [ ] Développer des assets Python, SQL et YAML.
+- [ ] Ingérer plusieurs années de données OpenMedic.
+- [ ] Traiter des fichiers volumineux avec Polars en mode Lazy.
+- [ ] Stocker les données brutes et préparées dans Google Cloud Storage.
+- [ ] Charger les données dans BigQuery.
+- [ ] Construire une architecture Bronze, Silver et Gold.
+- [ ] Mettre en place des chargements incrémentaux et des backfills.
+- [ ] Développer des contrôles de qualité natifs avec Bruin.
+- [ ] Visualiser les dépendances entre les assets.
+- [ ] Automatiser la validation du pipeline avec GitHub Actions.
+- [ ] Maîtriser les coûts liés aux traitements cloud.
 
-## **📥 DONNÉES**
-
-━━━━━━━━━━━━━━━━━━
+## 📥 DONNÉES
 
 | Source                       | Contenu                                     | Utilisation                       |
 | ---------------------------- | ------------------------------------------- | --------------------------------- |
@@ -139,73 +113,58 @@ Construire un pipeline batch de bout en bout permettant d'ingérer, de préparer
 
 **Sources officielles :**
 
-- [OpenMedic — Assurance Maladie](https://www.data.gouv.fr/datasets/open-medic-base-complete-sur-les-depenses-de-medicaments-inter-regimes/?utm_source=chatgpt.com)
-- [FINESS — Référentiel des établissements](https://www.data.gouv.fr/datasets/finess-extraction-du-fichier-des-etablissements/?utm_source=chatgpt.com)
-- [INSEE](https://www.insee.fr/?utm_source=chatgpt.com)
+- [Open Medic — data.gouv.fr](https://www.data.gouv.fr/datasets/open-medic-base-complete-sur-les-depenses-de-medicaments-interregimes)
+- [Open Medic — Assurance Maladie (2014–2025)](https://www.assurance-maladie.ameli.fr/etudes-et-donnees/open-medic-base-complete-depenses-medicaments)
+- [FINESS — Référentiel des établissements](https://www.data.gouv.fr/datasets/finess-extraction-du-fichier-des-etablissements/)
+- [INSEE](https://www.insee.fr/)
 
-Commencer par trois années complètes disponibles, puis étendre progressivement le périmètre à cinq ou dix années.
+Commencer par les années 2022, 2023 et 2024, puis intégrer 2025 pour tester le chargement incrémental. Étendre ensuite progressivement le périmètre à cinq ou dix années. Documenter les versions, les licences et l’attribution des sources dans `docs/source_and_license.md`.
 
-**Point de vigilance métier :** il ne faut pas présupposer qu'OpenMedic contient systématiquement le département de résidence du bénéficiaire. Il faudra vérifier le dictionnaire des variables, la granularité géographique disponible et sa signification. Si la région est la seule granularité commune exploitable, les rapprochements avec FINESS seront réalisés au niveau régional.
+**Point de vigilance métier :** Open Medic est disponible au niveau régional (région de résidence du bénéficiaire), et non départemental. Les données FINESS devront être agrégées au niveau régional avant le rapprochement. Vérifier les dictionnaires annuels, la nomenclature géographique et la comparabilité des régions entre les millésimes.
 
-## **🧭 ARCHITECTURE DU PIPELINE**
+## 🧭 ARCHITECTURE DU PIPELINE
 
-━━━━━━━━━━━━━━━━━━
+```mermaid
+flowchart TD
+    subgraph Sources["Sources publiques"]
+        OM["OpenMedic"]
+        FI["FINESS"]
+        IN["INSEE / COG"]
+    end
+    subgraph Bruin["BRUIN — Orchestration, dépendances et Data Lineage"]
+        A["Python Assets — téléchargement et ingestion"]
+        B["BRONZE — GCS : fichiers bruts CSV / ZIP"]
+        C["Polars Lazy API — validation, nettoyage, typage"]
+        D["SILVER — GCS : Parquet partitionné"]
+        E["BigQuery — chargement et staging"]
+        F["Bruin SQL Assets — jointures, dimensions, faits"]
+        G["GOLD — BigQuery Data Marts"]
+        Q["Data Quality"]
+        R["Incremental Load et Backfill"]
+        A --> B --> C --> D --> E --> F --> G
+        Q -.-> E
+        Q -.-> G
+        R -.-> F
+        C --> X["GCS — lignes rejetées"]
+    end
+    OM --> A
+    FI --> A
+    IN --> A
+    G --> H["Analyses SQL / Looker Studio (optionnel)"]
 
-**Sources publiques**
+    classDef bruin fill:#6741d9,color:#fff,stroke:#4c1d95
+    classDef bronze fill:#a65e2e,color:#fff,stroke:#81421d
+    classDef silver fill:#cbd5e1,color:#172033,stroke:#64748b
+    classDef gold fill:#eab308,color:#1f2937,stroke:#a16207
+    class A,F bruin
+    class B bronze
+    class D,E silver
+    class G gold
+```
 
-OpenMedic
+Bruin pilote les dépendances, les contrôles qualité, les chargements incrémentaux, les backfills et le lineage. Les fichiers sources sont conservés sans modification dans GCS ; les données préparées sont converties en Parquet et chargées dans BigQuery avant la modélisation analytique.
 
-FINESS
-
-INSEE
-
-**BRUIN — Orchestration**
-
-**Python Assets**
-
-Téléchargement et ingestion
-
-BRONZE
-
-**Google Cloud Storage**
-
-Fichiers bruts CSV / ZIP
-
-**Polars — Lazy API**
-
-Validation, nettoyage, typage et conversion Parquet
-
-SILVER
-
-**GCS Parquet → BigQuery**
-
-Données préparées et tables de staging
-
-**Bruin SQL Assets**
-
-Jointures, dimensions, faits et agrégations
-
-GOLD
-
-**BigQuery — Data Marts**
-
-Tables analytiques métier
-
-Data Quality
-
-Data Lineage
-
-Incremental Load
-
-Backfill
-
-**Analyses de santé**
-
-SQL / Looker Studio (optionnel)
-
-## **🔄 ÉTAPES DU PIPELINE**
-
-━━━━━━━━━━━━━━━━━━
+## 🔄 ÉTAPES DU PIPELINE
 
 1. **Initialiser le projet Bruin**
 
@@ -244,11 +203,9 @@ SQL / Looker Studio (optionnel)
 
     Configurer GitHub Actions, automatiser les validations et documenter les procédures d'exécution, de reprise et de déploiement.
 
-## **🐍 COMPÉTENCES POLARS À DÉVELOPPER**
+## 🐍 COMPÉTENCES POLARS À DÉVELOPPER
 
-━━━━━━━━━━━━━━━━━━
-
-Je conserve Polars, car ce projet doit également te permettre de mettre en pratique tes formations sur le traitement et l'optimisation des pipelines.
+Polars permet de mettre en pratique le traitement et l'optimisation des pipelines.
 
 | Fonctionnalité   | Application                              |
 | ---------------- | ---------------------------------------- |
@@ -268,13 +225,33 @@ Prévoir également un benchmark comparant les performances du mode Eager et du 
 
 Indicateurs à mesurer : temps d'exécution, consommation mémoire, taille des fichiers et nombre de lignes traitées.
 
-## **🗃️ MODÉLISATION BIGQUERY**
-
-━━━━━━━━━━━━━━━━━━
+## 🗃️ MODÉLISATION BIGQUERY
 
 Adopter un modèle dimensionnel avec une table de faits principale et plusieurs dimensions.
 
-Modèle en étoile conceptuel à adapter au grain réel d'OpenMedic.
+### Modèle en étoile conceptuel
+
+```mermaid
+flowchart TD
+    DR["dim_drug"] --> F["fact_drug_reimbursements"]
+    GE["dim_geography"] --> F
+    AG["dim_age_group"] --> F
+    SX["dim_sex"] --> F
+    YR["dim_year"] --> F
+    F --> M1["mart_annual_expenses"]
+    F --> M2["mart_regional_health"]
+    F --> M3["mart_drug_classes"]
+    F --> M4["mart_demographics"]
+    HF["dim_health_facility"] --> AF["Agrégation FINESS par territoire et période"]
+    AF --> M2
+
+    classDef fact fill:#2563eb,color:#fff,stroke:#1d4ed8
+    classDef gold fill:#eab308,color:#1f2937,stroke:#a16207
+    class F fact
+    class M1,M2,M3,M4 gold
+```
+
+Modèle conceptuel à adapter au grain réel d'OpenMedic. Les dépenses et FINESS sont rapprochés après agrégation de chaque source au même niveau territorial et temporel, afin de préserver les montants.
 
 | Table                      | Fonction                              |
 | -------------------------- | ------------------------------------- |
@@ -289,9 +266,7 @@ Modèle en étoile conceptuel à adapter au grain réel d'OpenMedic.
 
 Les données FINESS devront être agrégées au niveau géographique approprié avant d'être rapprochées des dépenses OpenMedic. Une jointure directe entre les lignes de remboursements et chaque établissement multiplierait artificiellement les montants.
 
-## **🧪 QUALITÉ DES DONNÉES AVEC BRUIN**
-
-━━━━━━━━━━━━━━━━━━
+## 🧪 QUALITÉ DES DONNÉES AVEC BRUIN
 
 Remplacer les tests dbt par les contrôles natifs de Bruin.
 
@@ -307,15 +282,9 @@ Remplacer les tests dbt par les contrôles natifs de Bruin.
 | Schema validation        | Détecter les changements de structure                           |
 | Idempotence check        | Vérifier l'absence de doublons après réexécution                |
 
-Bruin permet de définir des contrôles bloquants et non bloquants. Un contrôle bloquant en échec empêche l'exécution des assets dépendants.&#x20;
+Bruin permet de définir des contrôles bloquants et non bloquants. Un contrôle bloquant en échec empêche l'exécution des assets dépendants.
 
-[image](https://www.google.com/s2/favicons?domain=https://getbruin.com\&sz=32)
-
-Bruin CLI+1
-
-
-
-### **Exemple d'asset SQL Bruin**
+### Exemple d'asset SQL Bruin
 
 ```sql
 /* @bruin
@@ -354,37 +323,22 @@ FROM bronze.cog
 
 Cet exemple illustre comment Bruin regroupe dans un même fichier la transformation SQL, les dépendances, la documentation, la matérialisation et les tests.
 
-Les noms de colonnes sont des noms cibles proposés : ils devront être adaptés aux données réellement ingérées.
+Les noms de colonnes sont des noms cibles proposés : ils devront être adaptés aux données réellement ingérées, et la table BigQuery `bronze.cog` devra être créée par l’asset de chargement correspondant.
 
-## **🔁 CHARGEMENTS INCRÉMENTAUX ET BACKFILLS**
-
-━━━━━━━━━━━━━━━━━━
+## 🔁 CHARGEMENTS INCRÉMENTAUX ET BACKFILLS
 
 Cette partie est indispensable pour dépasser le niveau d'un simple projet d'apprentissage.
 
-### **Simulation d'un chargement incrémental**
+### Simulation d'un chargement incrémental
 
-InitialIncrémentalBackfill
+| Période | Chargement initial | Nouvelle année | Backfill |
+|---|---|---|---|
+| 2021 | ✅ Chargée | Inchangée | Inchangée |
+| 2022 | ✅ Chargée | Inchangée | 🔄 Retraitée |
+| 2023 | ✅ Chargée | Inchangée | Inchangée |
+| 2024 | Non chargée | ➕ Ajoutée | Inchangée |
 
-Premier chargement de l'historique
-
-**2021**
-
-Chargé
-
-**2022**
-
-Chargé
-
-**2023**
-
-Chargé
-
-**2024**
-
-Absent
-
-Les trois premières années sont intégrées dans BigQuery.
+Scénario illustratif : intégrer trois années, ajouter une quatrième année sans reconstruire l'historique, puis retraiter une année existante sans créer de doublons.
 
 Compétences à mettre en pratique :
 
@@ -396,17 +350,9 @@ Compétences à mettre en pratique :
 - Backfill : retraitement de données historiques.
 - Idempotence : réexécution sans duplication ni modification injustifiée du résultat.
 
-Attention : la stratégie `time_interval` est disponible pour les assets SQL BigQuery, mais pas pour la matérialisation native des assets Python de Bruin.&#x20;
+Attention : la stratégie `time_interval` est disponible pour les assets SQL BigQuery, mais pas pour la matérialisation native des assets Python de Bruin.
 
-[image](https://www.google.com/s2/favicons?domain=https://getbruin.com\&sz=32)
-
-Bruin CLI+1
-
-
-
-## **📊 ANALYSES À PRÉSENTER**
-
-━━━━━━━━━━━━━━━━━━
+## 📊 ANALYSES À PRÉSENTER
 
 - Évolution annuelle des remboursements de médicaments.
 - Répartition des dépenses par territoire.
@@ -424,11 +370,9 @@ Présenter deux ou trois constats métier chiffrés et deux ou trois constats te
 
 Pour les analyses historiques de FINESS, il faudra disposer de versions historiques du référentiel. Un fichier FINESS actuel ne permet pas de reconstituer à lui seul la situation des établissements pour chaque année passée.
 
-## **📁 ORGANISATION DU DÉPÔT GIT**
+## 📁 ORGANISATION DU DÉPÔT GIT
 
-━━━━━━━━━━━━━━━━━━
-
-```plaintext
+```text
 01-openmedic-finess-pipeline/
 │
 ├── README.md
@@ -517,13 +461,11 @@ Pour les analyses historiques de FINESS, il faudra disposer de versions historiq
 
 Les tests de qualité Bruin seront principalement intégrés aux définitions des assets. Le dossier `tests/` sera réservé aux tests Python et aux tests d'intégration complémentaires.
 
-## **☁️ ORGANISATION DU STOCKAGE GCP**
-
-━━━━━━━━━━━━━━━━━━
+## ☁️ ORGANISATION DU STOCKAGE GCP
 
 **Google Cloud Storage — Data Lake**
 
-```plaintext
+```text
 gs://health-data-lake/
 │
 ├── bronze/
@@ -552,7 +494,7 @@ gs://health-data-lake/
 
 **BigQuery — Data Warehouse**
 
-```plaintext
+```text
 health-data-project/
 ├── bronze
 ├── silver
@@ -562,9 +504,7 @@ health-data-project/
 
 Utiliser le partitionnement annuel des tables de faits lorsque le type de colonne le permet et le clustering sur les variables fréquemment utilisées dans les requêtes.
 
-## **🔐 SÉCURITÉ**
-
-━━━━━━━━━━━━━━━━━━
+## 🔐 SÉCURITÉ
 
 - Ne jamais committer les identifiants GCP.
 - Utiliser Application Default Credentials en développement local.
@@ -575,9 +515,7 @@ Utiliser le partitionnement annuel des tables de faits lorsque le type de colonn
 - Séparer les environnements de développement et de production.
 - Ne manipuler que des données publiques dans le cadre du projet.
 
-## **💰 GESTION DES COÛTS GCP**
-
-━━━━━━━━━━━━━━━━━━
+## 💰 GESTION DES COÛTS GCP
 
 - Commencer avec un échantillon de données.
 - Utiliser Parquet pour réduire le volume de stockage.
@@ -591,41 +529,37 @@ Utiliser le partitionnement annuel des tables de faits lorsque le type de colonn
 
 Les alertes budgétaires ne constituent pas un plafond automatique de dépenses.
 
-## **⚙️ CI/CD ET INDUSTRIALISATION**
+## ⚙️ CI/CD ET INDUSTRIALISATION
 
-━━━━━━━━━━━━━━━━━━
+```mermaid
+flowchart TD
+    A["Git commit / Pull Request"] --> B["GitHub Actions"]
+    B --> C["Tests Python — pytest"]
+    C --> D["Validation — bruin validate"]
+    D --> E{"Contrôles réussis ?"}
+    E -->|Oui| F["Exécution en développement"]
+    E -->|Non| G["Correction du code"]
+    G --> A
+    F --> H["Tests d'intégration"]
+    H --> I{"Validation avant production ?"}
+    I -->|Oui| J["Déploiement contrôlé"]
+    I -->|Non| G
 
-**Modification du code**
-
-Git commit / Pull Request
-
-**GitHub Actions**
-
-Déclenchement automatique
-
-**Tests Python**
-
-pytest
-
-**Validation Bruin**
-
-bruin validate
-
-**Exécution en développement**
-
-Tests d'intégration
-
-**Validation avant production**
-
-Déploiement contrôlé
+    classDef ci fill:#2088ff,color:#fff,stroke:#1757a6
+    classDef bruin fill:#6741d9,color:#fff,stroke:#4c1d95
+    classDef ok fill:#15803d,color:#fff,stroke:#166534
+    classDef error fill:#dc2626,color:#fff,stroke:#991b1b
+    class B ci
+    class D bruin
+    class J ok
+    class G error
+```
 
 L'objectif est de garantir que chaque modification du pipeline est contrôlée avant son intégration.
 
-Pour la planification automatique des exécutions, tu pourras utiliser GitHub Actions avec une planification adaptée, un ordonnanceur externe ou Bruin Cloud. Bruin CLI seul n'est pas un service d'ordonnancement permanent.
+Pour la planification automatique des exécutions, prévoir GitHub Actions avec une planification adaptée, un ordonnanceur externe ou Bruin Cloud. Bruin CLI seul n'est pas un service d'ordonnancement permanent.
 
-## **🖥️ COMMANDES BRUIN À MAÎTRISER**
-
-━━━━━━━━━━━━━━━━━━
+## 🖥️ COMMANDES BRUIN À MAÎTRISER
 
 Initialisation du projet :
 
@@ -671,156 +605,108 @@ Exécution avec les assets dépendants :
 bruin run --downstream assets/staging/stg_openmedic.sql
 ```
 
-Ces commandes sont documentées dans la référence officielle de Bruin. Le backfill nécessite également que tes assets exploitent correctement les paramètres temporels.&#x20;
+Commandes à confirmer avec la version de Bruin installée (`bruin --help` et `bruin run --help`). Le backfill nécessite également que les assets exploitent correctement les paramètres temporels.
 
-[image](https://www.google.com/s2/favicons?domain=https://getbruin.com\&sz=32)
+## 📅 PROGRAMME DE RÉALISATION DU PROJET
 
-Bruin+1
+Durée indicative : six semaines, compatible avec une activité professionnelle en parallèle.
 
+### Progression du projet
 
+24 objectifs à suivre en cochant les tâches au fil de la réalisation.
 
-## **📅 PROGRAMME DE RÉALISATION DU PROJET**
+#### Semaine 1 — Fondamentaux Bruin
 
-━━━━━━━━━━━━━━━━━━
+- [ ] Installation et configuration
+- [ ] Python, SQL et YAML Assets
+- [ ] Connexions GCP
+- [ ] Premier pipeline fonctionnel
 
-Je te propose une durée indicative de six semaines, compatible avec une activité professionnelle en parallèle.
+#### Semaine 2 — Ingestion
 
-### **Progression du projet**
+- [ ] Téléchargement des sources
+- [ ] Création du Data Lake GCS
+- [ ] Construction de la couche Bronze
+- [ ] Métadonnées d'ingestion
 
-### **0 %**
+#### Semaine 3 — Polars
 
-0 / 24 objectifs réalisés
+- [ ] Lazy API et nettoyage
+- [ ] Validation des schémas
+- [ ] Conversion Parquet
+- [ ] Benchmark des performances
 
-**Semaine 1 — Fondamentaux Bruin**
+#### Semaine 4 — BigQuery et SQL
 
-Installation et configuration
+- [ ] Chargement dans BigQuery
+- [ ] Construction Silver et Gold
+- [ ] Modélisation dimensionnelle
+- [ ] Création des Data Marts
 
-Python, SQL et YAML Assets
+#### Semaine 5 — Bruin avancé
 
-Connexions GCP
+- [ ] Data Quality
+- [ ] Chargements incrémentaux
+- [ ] Backfills et idempotence
+- [ ] Lineage et environnements
 
-Premier pipeline fonctionnel
+#### Semaine 6 — Industrialisation
 
-**Semaine 2 — Ingestion**
+- [ ] GitHub Actions et tests
+- [ ] Gestion des coûts et des erreurs
+- [ ] Documentation du projet
+- [ ] Publication du portfolio
 
-Téléchargement des sources
+## ✅ LIVRABLES PORTFOLIO
 
-Création du Data Lake GCS
+- [ ] Pipeline Bruin complet et reproductible.
+- [ ] Assets Python, SQL et YAML.
+- [ ] Scripts de traitement Polars optimisés.
+- [ ] Data Lake Google Cloud Storage.
+- [ ] Data Warehouse BigQuery.
+- [ ] Modèle dimensionnel.
+- [ ] Chargements incrémentaux et backfills fonctionnels.
+- [ ] Tests de qualité natifs Bruin.
+- [ ] Diagramme de Data Lineage.
+- [ ] Benchmark des performances Polars.
+- [ ] Workflow CI/CD GitHub Actions.
+- [ ] Rapport de suivi des anomalies.
+- [ ] Dictionnaire des données.
+- [ ] Documentation de l'architecture.
+- [ ] Documentation des coûts cloud.
+- [ ] Captures d'écran des exécutions Bruin et BigQuery.
+- [ ] README professionnel, idéalement en anglais.
 
-Construction de la couche Bronze
-
-Métadonnées d'ingestion
-
-**Semaine 3 — Polars**
-
-Lazy API et nettoyage
-
-Validation des schémas
-
-Conversion Parquet
-
-Benchmark des performances
-
-**Semaine 4 — BigQuery et SQL**
-
-Chargement dans BigQuery
-
-Construction Silver et Gold
-
-Modélisation dimensionnelle
-
-Création des Data Marts
-
-**Semaine 5 — Bruin avancé**
-
-Data Quality
-
-Chargements incrémentaux
-
-Backfills et idempotence
-
-Lineage et environnements
-
-**Semaine 6 — Industrialisation**
-
-GitHub Actions et tests
-
-Gestion des coûts et des erreurs
-
-Documentation du projet
-
-Publication du portfolio
-
-## **✅ LIVRABLES PORTFOLIO**
-
-━━━━━━━━━━━━━━━━━━
-
-- Pipeline Bruin complet et reproductible.
-- Assets Python, SQL et YAML.
-- Scripts de traitement Polars optimisés.
-- Data Lake Google Cloud Storage.
-- Data Warehouse BigQuery.
-- Modèle dimensionnel.
-- Chargements incrémentaux et backfills fonctionnels.
-- Tests de qualité natifs Bruin.
-- Diagramme de Data Lineage.
-- Benchmark des performances Polars.
-- Workflow CI/CD GitHub Actions.
-- Rapport de suivi des anomalies.
-- Dictionnaire des données.
-- Documentation de l'architecture.
-- Documentation des coûts cloud.
-- Captures d'écran des exécutions Bruin et BigQuery.
-- README professionnel, idéalement en anglais.
-
-## **📚 RESSOURCES OFFICIELLES BRUIN**
-
-━━━━━━━━━━━━━━━━━━
+## 📚 RESSOURCES OFFICIELLES BRUIN
 
 | Documentation   | Lien                                                                                                           |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
-| Bruin CLI       | [Documentation générale](https://getbruin.com/docs/bruin/?utm_source=chatgpt.com)                              |
-| Python Assets   | [Cours et documentation](https://getbruin.com/docs/bruin/assets/python.html?utm_source=chatgpt.com)            |
-| BigQuery        | [Intégration BigQuery](https://getbruin.com/docs/bruin/platforms/bigquery?utm_source=chatgpt.com)              |
-| Materialization | [Stratégies de chargement](https://getbruin.com/docs/bruin/assets/materialization.html?utm_source=chatgpt.com) |
-| Data Quality    | [Contrôles de qualité](https://getbruin.com/docs/bruin/quality/overview.html?utm_source=chatgpt.com)           |
-| Bruin Academy   | [Formation Bruin](https://getbruin.com/learn/?utm_source=chatgpt.com)                                          |
+| Bruin CLI       | [Documentation générale](https://getbruin.com/docs/bruin/)                              |
+| Python Assets   | [Cours et documentation](https://getbruin.com/docs/bruin/assets/python.html)            |
+| BigQuery        | [Intégration BigQuery](https://getbruin.com/docs/bruin/platforms/bigquery)              |
+| Materialization | [Stratégies de chargement](https://getbruin.com/docs/bruin/assets/materialization.html) |
+| Data Quality    | [Contrôles de qualité](https://getbruin.com/docs/bruin/quality/overview.html)           |
+| Bruin Academy   | [Formation Bruin](https://getbruin.com/learn/)                                          |
 
-## **3. Mon évaluation du nouveau projet**
+## Évaluation indicative du projet
 
-Voici mon évaluation pédagogique de son potentiel, à condition que toutes les fonctionnalités prévues soient effectivement implémentées et testées.
+Évaluation pédagogique indicative du potentiel du projet, sous réserve de l'implémentation et des tests effectifs des fonctionnalités prévues.
 
-Maîtrise de Bruin
+| Critère | Note indicative |
+|---|---:|
+| Maîtrise de Bruin | 10/10 |
+| Développement des compétences Polars | 9,5/10 |
+| Pertinence Data Engineer GCP | 9,5/10 |
+| Valorisation de l'expérience santé | 10/10 |
+| Industrialisation des pipelines | 9/10 |
+| Pertinence portfolio | 9,5/10 |
+| **Potentiel global (estimation initiale)** | **19,2/20** |
 
-10/10
+Ces notes sont des appréciations pédagogiques, et non des résultats de tests ou une évaluation indépendante.
 
-Développement des compétences Polars
+## Complémentarité avec le programme d'apprentissage
 
-9.5/10
-
-Pertinence pour Data Engineer GCP
-
-9.5/10
-
-Valorisation de ton expérience santé
-
-10/10
-
-Industrialisation des pipelines
-
-9/10
-
-Pertinence pour ton portfolio
-
-9.5/10
-
-Potentiel global du projet
-
-# **19,2/20**
-
-## **4. La complémentarité avec ton programme d'apprentissage**
-
-Ce projet s'intègre particulièrement bien dans ton orientation actuelle vers le Data Engineering GCP.
+Ce projet s'inscrit dans un parcours de spécialisation Data Engineering GCP.
 
 | Projet                      | Compétence dominante                               |
 | --------------------------- | -------------------------------------------------- |
@@ -833,11 +719,11 @@ Ce projet s'intègre particulièrement bien dans ton orientation actuelle vers l
 | GCP Generative AI           | Développement IA sur Google Cloud                  |
 | GCP Production Ready Agents | Industrialisation des agents IA                    |
 
-Tu obtiens ainsi des projets complémentaires plutôt que plusieurs projets démontrant exactement les mêmes compétences.
+Ces projets sont complémentaires et démontrent des compétences distinctes.
 
-## **5. Comment valoriser ce projet sur ton CV**
+## Valorisation du projet sur le CV
 
-Une fois le projet terminé, tu pourras le présenter de cette manière :
+Une fois le projet terminé, il pourra être présenté de cette manière :
 
 **OpenMedic × FINESS — End-to-End Healthcare Data Pipeline**
 
@@ -847,8 +733,8 @@ Une fois le projet terminé, tu pourras le présenter de cette manière :
 - Modélisation dimensionnelle, Data Lineage et industrialisation CI/CD avec GitHub Actions.
 - Optimisation des traitements de données volumineuses avec Polars Lazy API et Parquet.
 
-Tu pourras ensuite ajouter les volumes réellement traités, les gains de performances mesurés et le nombre de contrôles automatisés.
+Ajouter ensuite les volumes réellement traités, les gains de performances mesurés et le nombre de contrôles automatisés.
 
-**Ma recommandation finale :** conserve ce projet comme ton projet principal d'apprentissage de Bruin. N'ajoute ni Airflow, ni dbt, ni Spark à cette architecture. Tu pourras démontrer ces compétences dans tes autres projets. Ici, l'objectif est de maîtriser en profondeur Bruin et Polars, tout en renforçant progressivement ton expertise GCP et en exploitant ta connaissance professionnelle des données de santé.
+**Périmètre retenu :** ce projet est consacré à l'apprentissage approfondi de Bruin et Polars. Airflow, dbt et Spark sont volontairement exclus et seront valorisés dans d'autres projets. Il s'agit de renforcer les compétences GCP en s'appuyant sur une connaissance professionnelle des données de santé.
 
-Les choix d'architecture, la durée de six semaines et les noms des tables sont mes propositions. Le pipeline n'a pas encore été exécuté et les schémas réels des fichiers sources devront être vérifiés avant son développement.
+Les choix d'architecture, la durée de six semaines et les noms des tables sont indicatifs. Le pipeline n'a pas encore été exécuté et les schémas réels des fichiers sources devront être vérifiés avant son développement.
