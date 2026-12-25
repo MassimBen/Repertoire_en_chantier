@@ -390,7 +390,17 @@ cd ../cnam_dbt && dbt build --target prod
 - [ ] dbt docs générée et accessible ou versionnée
 
 ---
-# 📋 Open Damir Pipeline — Kestra + Dataproc + BigQuery + dbt Fusion + Terraform (GCP)
+# 📋 Open Damir Pipeline — Kestra + Dataproc + BigQuery + dbt Fusion + Terraform + GitHub Actions (GCP)
+
+![Kestra](https://img.shields.io/badge/Kestra-7137ff?style=for-the-badge)
+![Spark](https://img.shields.io/badge/Apache_Spark-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white)
+![Dataproc](https://img.shields.io/badge/Dataproc-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)
+![BigQuery](https://img.shields.io/badge/BigQuery-4285F4?style=for-the-badge&logo=googlebigquery&logoColor=white)
+![dbt Fusion](https://img.shields.io/badge/dbt_Fusion-FF694B?style=for-the-badge&logo=dbt&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+> Projet portfolio en cours de conception : les étapes ci-dessous constituent des objectifs, pas des fonctionnalités déjà implémentées.
 
 ## 🎯 Objectif
 
@@ -404,24 +414,59 @@ Construire un pipeline sur Google Cloud pour ingérer, contrôler et analyser le
 | Environnement | Google Cloud |
 | Projet GCP | `note` (remplacer par l'identifiant réel du projet) |
 | Jeu de données | Open Damir : base complète sur les dépenses d'assurance maladie interrégimes |
-| Technologies | Kestra, Dataproc (Spark), BigQuery, dbt Fusion, Terraform |
+| Technologies | Kestra, Dataproc (PySpark), BigQuery, dbt Fusion, Terraform, GitHub Actions, Python, pytest |
+| Périmètre cible | Janvier 2018 – décembre 2025 (8 années, 96 mois attendus) |
+| Mode de chargement | Historique, incrémental mensuel, backfill, idempotent |
 | Stockage | Bucket Cloud Storage pour les fichiers bruts ; datasets BigQuery `damir_raw` (brut) et `damir_mart` (analytique) |
 
-## 💬 Pitch recruteur
+## 💬 Pitch recruteur (à utiliser une fois le projet réalisé)
 
-> « J'ai construit un pipeline cloud sur Google Cloud à partir d'Open Damir, la base ouverte interrégimes des dépenses d'assurance maladie de l'Assurance Maladie française. L'infrastructure GCP — bucket Cloud Storage, datasets BigQuery, comptes de service et Dataproc — est provisionnée avec Terraform. Kestra orchestre les étapes, Dataproc ingère et prépare les fichiers mensuels volumineux avec Spark, BigQuery stocke les données brutes et analytiques, et dbt Fusion crée les modèles analytiques et exécute les tests de qualité. »
+> « J'ai construit un pipeline cloud sur Google Cloud à partir d'Open Damir, la base ouverte interrégimes des dépenses d'assurance maladie de l'Assurance Maladie française. L'infrastructure GCP — bucket Cloud Storage, datasets BigQuery, comptes de service et Dataproc — est provisionnée avec Terraform. Kestra orchestre les étapes, Dataproc ingère et prépare les fichiers mensuels volumineux avec Spark, BigQuery stocke les données brutes et analytiques, et dbt Fusion crée les modèles analytiques et exécute les tests de qualité. GitHub Actions automatise la validation du code, les tests et le déploiement contrôlé de l’infrastructure et des flows Kestra. »
 
 ## 📥 Données à récupérer
 
 - [ ] Télécharger les fichiers mensuels Open Damir depuis data.gouv.fr : <https://www.data.gouv.fr/datasets/open-damir-base-complete-sur-les-depenses-dassurance-maladie-interregimes>
 - [ ] Consulter la présentation officielle sur le site de l'Assurance Maladie : <https://www.assurance-maladie.ameli.fr/etudes-et-donnees/open-damir-depenses-sante-interregimes>
-- [ ] Télécharger la documentation des variables (environ 55 variables, 6 axes d'analyse : régime, spécialité/CZP, catégorie de prestation, date, grand argentier, zone de prescription).
-- [ ] Choisir un périmètre d'années adapté au développement, puis l'élargir : les fichiers annuels sont volumineux (plusieurs centaines de Mo à plusieurs Go en CSV), ce qui justifie Spark sur Dataproc.
+- [ ] Télécharger la documentation des variables (environ 55 variables, 6 axes d'analyse : période, prestation, organisme de prise en charge, bénéficiaire, professionnel exécutant et professionnel prescripteur).
+- [ ] Retenir le périmètre 2018–2025 ; commencer par janvier 2024, puis intégrer le reste selon les phases décrites ci-dessous. Mesurer les volumes compressés et décompressés, le nombre de lignes et les temps de traitement avant de dimensionner Spark.
 - [ ] Examiner les fichiers, les colonnes, les formats et les clés avant de concevoir les modèles.
 - [ ] Téléverser les fichiers sources dans le bucket Cloud Storage (`data/raw`).
 - [ ] Noter la date de téléchargement, le millésime et le nom exact des fichiers retenus.
 
-> ⚠️ Open Damir contient des données **agrégées** de remboursements : aucun patient n'est identifiable et les montants sont soumis aux règles de diffusion. La base couvre les soins de ville des professions libérales et ne décrit pas l'hospitalisation publique.
+> ⚠️ Open Damir contient des données **agrégées** de remboursements : aucun patient n'est identifiable et les montants sont soumis aux règles de diffusion. Le périmètre déclaré inclut les soins de ville, les établissements médico-sociaux, les établissements de soins privés et les prestations en espèces. Ne pas l'assimiler à l'ensemble des dépenses nationales de santé.
+
+## 📅 Périmètre historique recommandé — 2018 à 2025
+
+La [page officielle Open Damir de l’Assurance Maladie](https://www.assurance-maladie.ameli.fr/etudes-et-donnees/open-damir-depenses-sante-interregimes) couvre janvier 2009 à décembre 2025. Les fichiers CSV mensuels sont proposés dans des archives ZIP annuelles. Le périmètre retenu comprend **8 années, soit 96 fichiers mensuels attendus** si chaque mois est présent.
+
+| Période | Mois attendus | Intérêt analytique |
+|---|---:|---|
+| 2018–2019 | 24 | Construire un point de référence avant la crise sanitaire |
+| 2020–2021 | 24 | Étudier les ruptures et variations associées à la période de crise sanitaire |
+| 2022–2024 | 36 | Examiner les évolutions après la crise, notamment par prestation et zone |
+| 2025 | 12 | Actualiser les indicateurs et simuler l'arrivée de nouvelles partitions |
+| **Total** | **96** | **Historique complet du projet** |
+
+Le découpage géographique est passé de neuf à treize zones en 2015. Le choix de 2018 évite cette rupture structurelle, sans garantir la stabilité de toutes les autres variables ni de toutes les modalités. Harmoniser les nomenclatures et vérifier les changements de champ pour chaque millésime.
+
+### Stratégie progressive de chargement
+
+- [ ] **Développement : janvier 2024** — tester sur un échantillon puis sur le mois complet.
+- [ ] **Intégration : janvier–mars 2024** — tester les dépendances, les contrôles qualité, les partitions et les réexécutions.
+- [ ] **Historique : janvier 2018–décembre 2024** — charger les 84 partitions mensuelles, sans dupliquer les mois déjà traités.
+- [ ] **Incrémental : janvier–décembre 2025** — ajouter les 12 mois un par un ou par lots contrôlés ; ne pas relancer l'historique.
+- [ ] **Backfill : septembre–décembre 2023** — simuler la republication de ces mois à partir des fichiers corrigés. L'Assurance Maladie indique que deux variables (PSPE_PSP_STJ et TOP_PRS_FJ5) ont été réintégrées dans ces fichiers. Ne pas prétendre posséder les versions anciennes si elles ne sont pas disponibles.
+- [ ] **Idempotence** — rejouer un mois identique, vérifier les nombres de lignes et les sommes des mesures.
+- [ ] **Extension optionnelle : 2015–2017** — à envisager uniquement après validation du périmètre principal et du budget cloud.
+
+### Organisation technique des partitions
+
+- GCS : `data/raw/year=YYYY/month=MM/` ; conserver le fichier source et son empreinte.
+- BigQuery : partition mensuelle sur une colonne DATE correspondant au mois de remboursement ; clustering selon les requêtes réellement utilisées.
+- Kestra : paramètres `start_month`, `end_month` pour le backfill et le chargement ciblé.
+- Spark : traitement par mois ou lot de mois ; validation des schémas avec gestion des anomalies.
+- dbt Fusion : modèles incrémentaux compatibles BigQuery, avec remplacement contrôlé des partitions traitées et tests d'intégrité.
+- Manifeste : mois, URL, version/empreinte, statut, volumes, rejets et durée. Un fichier modifié doit déclencher un retraitement contrôlé, pas un simple ajout.
 
 ## 🗂️ Données à examiner
 
@@ -432,29 +477,41 @@ Selon les variables réellement présentes dans les fichiers téléchargés :
 - [ ] La spécialité du prescripteur et la zone de prescription (CZP), à traiter comme des codes textuels.
 - [ ] La catégorie et la nature de prestation (consultations, médicaments, LPP, ATIH, etc.).
 - [ ] Les montants : base de remboursement, montants remboursés, montants dépensés, honoraires, taux de remboursement.
-- [ ] Les quantités et le nombre de bénéficiaires, en vérifiant leur définition exacte dans la documentation.
+- [ ] Les dénombrements, quantités et coefficients ; vérifier leur définition et leur caractère additif. Ne pas assimiler un dénombrement à un nombre de bénéficiaires distincts.
 
 > ⚠️ Les variables et leur libellé peuvent évoluer entre millésimes. Vérifier la documentation de l'année utilisée avant de définir les tables, et ne jamais supposer la présence d'une variable sans l'avoir constatée.
 
 ## 🧭 Architecture
 
-```text
-Terraform — provisionnement GCP : bucket, datasets, Dataproc, comptes de service et IAM
-        ↓
-Fichiers mensuels Open Damir (CSV)
-        ↓
-Cloud Storage — bucket des données brutes
-        ↓
-Kestra — orchestration
-        ↓
-Dataproc — jobs Spark : ingestion et préparation
-        ↓
-BigQuery — dataset brut, damir_raw
-        ↓
-dbt Fusion — modèles SQL et tests
-        ↓
-BigQuery — dataset analytique, damir_mart
+```mermaid
+flowchart TD
+    G["GitHub — code versionné"] --> CI["GitHub Actions — CI : tests et validations"]
+    CI --> CD["CD — déploiement contrôlé"]
+    CD --> TF["Terraform — infrastructure GCP"]
+    CD --> KC["Kestra — flows versionnés"]
+    CD --> ART["Jobs Spark et projet dbt Fusion — artefacts versionnés"]
+    TF -.-> ST["Cloud Storage — fichiers bruts"]
+    TF -.-> DP["Dataproc — jobs PySpark"]
+    TF -.-> BQ["BigQuery — damir_raw"]
+    TF -.-> M["BigQuery — damir_mart"]
+    OM["Open Damir — CSV mensuels 2018–2025"] --> ST
+    KC -.-> ST
+    KC -.-> DP
+    KC -.-> DBT["dbt Fusion — transformations et tests"]
+    ART -.-> DP
+    ART -.-> DBT
+    ST --> DP --> BQ --> DBT --> M
+    DP --> R["Rejets et audit — GCS"]
+    DBT --> Q["Résultats des tests"]
+    classDef cloud fill:#4285f4,color:#fff,stroke:#1d4ed8
+    classDef ci fill:#2088ff,color:#fff,stroke:#1757a6
+    classDef orchestration fill:#7137ff,color:#fff,stroke:#4c1d95
+    class ST,DP,BQ,M cloud
+    class CI,CD ci
+    class KC orchestration
 ```
+
+GitHub Actions valide et déploie les changements de code et d'infrastructure ; Kestra reste responsable de l'orchestration des traitements de données, des retries et backfills.
 
 ## 🛠️ Infrastructure as Code — Terraform
 
@@ -489,10 +546,84 @@ Commandes de référence :
 terraform init
 terraform plan  -var-file=envs/dev.tfvars
 terraform apply -var-file=envs/dev.tfvars
-terraform destroy -var-file=envs/dev.tfvars   # en fin de projet, pour maîtriser les coûts
+terraform destroy -var-file=envs/dev.tfvars   # uniquement après vérification et sauvegarde des ressources à conserver
 ```
 
-Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret dans les fichiers `.tfvars` (identifiants fournis par variables d'environnement ou Secret Manager) ; aucune clé de compte de service versionnée ; privilèges minimaux pour chaque compte de service ; cluster Dataproc détruit après les jobs afin de limiter les coûts.
+Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret dans les fichiers `.tfvars` (identifiants fournis par variables d'environnement ou Secret Manager) ; aucune clé de compte de service versionnée ; privilèges minimaux pour chaque compte de service ; cluster Dataproc détruit après les jobs, ou jobs Serverless, afin de limiter les coûts. Le bucket de stockage de l’état Terraform doit être créé séparément avant terraform init et préservé lors de la destruction de l’environnement.
+
+## ⚙️ CI/CD — GitHub Actions
+
+### Objectif
+
+Automatiser l'intégration continue (CI) et la livraison/déploiement continu (CD) de l'infrastructure Terraform, des flows Kestra, des jobs PySpark et des modèles dbt Fusion. Déployer en développement d'abord, puis en production après validation. Les données ne sont pas versionnées dans Git.
+
+### CI — Pull Request et push sur main
+
+| Étape | Contrôle |
+|---|---|
+| GitHub Actions | Checkout, versions d'outils verrouillées, dépendances reproductibles |
+| Python / Spark | pytest sur de petits jeux de données : schéma, agrégats, erreurs et idempotence |
+| Terraform | `terraform fmt -check -recursive`, `terraform init -backend=false`, `terraform validate` |
+| Terraform plan | Plan Dev authentifié sur une PR de confiance ; inspection des modifications et destructions |
+| Kestra | Valider les flows YAML avec l'action officielle Kestra ou la CLI contre une instance de test compatible |
+| dbt Fusion | `dbt parse` si compatible avec la version installée ; `dbt build` sur un dataset CI isolé pour les tests d'intégration autorisés |
+| Résultats | Publier rapports de tests, journaux assainis et statut de la CI ; bloquer la fusion en cas d'échec |
+
+Les PR issues de forks n'obtiennent pas de secrets ni d'accès aux ressources GCP. Les tests autonomes sur petits jeux de données doivent pouvoir fonctionner sans cloud. Les tests cloud sont réservés aux branches ou workflows de confiance et utilisent un dataset temporaire distinct.
+
+### CD — Déploiement après fusion dans main
+
+- [ ] Après une CI réussie, préparer le plan Terraform Dev à partir du commit exact à déployer.
+- [ ] Appliquer uniquement le plan validé de l'environnement Dev.
+- [ ] Publier les scripts PySpark et le projet dbt versionnés par SHA Git dans un emplacement contrôlé.
+- [ ] Déployer les flows Kestra pointant vers ces versions d'artefacts via l'action officielle de déploiement ou la CLI.
+- [ ] Exécuter un smoke test sur un échantillon ou un mois défini, puis les tests dbt associés.
+- [ ] En cas d'échec : arrêter le déploiement, conserver les journaux et revenir à la dernière version validée du code et des flows. Les modifications d'infrastructure et des données nécessitent une procédure de restauration spécifique ; pas de rollback automatique destructif.
+- [ ] Promouvoir la même version vers Prod via `workflow_dispatch` et approbation si disponible pour le dépôt ; utiliser un plan Terraform propre à Prod.
+- [ ] Empêcher les exécutions concurrentes sur le même environnement avec `concurrency`.
+
+Ne pas rejouer le chargement des 96 mois à chaque push. Le déploiement est dissocié de l'exécution métier : Kestra programme les traitements, pilote les retries et effectue les backfills à la demande.
+
+### Sécurité et accès GCP
+
+- Workload Identity Federation (OIDC GitHub) avec identifiants de courte durée ; aucune clé JSON de compte de service dans GitHub.
+- Autorisations GitHub Actions réduites : `contents: read`, `id-token: write` uniquement pour les jobs qui doivent s'authentifier.
+- Comptes de service CI/CD, Kestra et Dataproc distincts, rôles IAM limités à chaque environnement et ressource.
+- Contraindre la fédération au dépôt et aux branches/environnements autorisés ; utiliser secrets ou mécanisme d'authentification sécurisé pour l'instance Kestra.
+- Utiliser une instance Kestra joignable par le runner (runner auto-hébergé si réseau privé), sans exposer une interface privée sans protection.
+- Verrouiller les versions de Terraform, providers, Python, Spark, dbt Fusion et des actions tierces (SHA immuable si possible).
+- Stocker l'état Terraform et les plans potentiellement sensibles dans un espace protégé ; ne pas publier de secrets dans les logs.
+- Définir les budgets GCP, contrôler les octets analysés BigQuery et limiter les tests Dataproc à de petits volumes.
+
+### Architecture CI/CD
+
+```mermaid
+flowchart TD
+    A["Pull Request"] --> B["GitHub Actions — CI"]
+    B --> C["pytest + validation Terraform + validation Kestra + dbt"]
+    C --> D{"CI réussie ?"}
+    D -->|Non| E["Corriger le code"]
+    E --> A
+    D -->|Oui| F["Fusion dans main"]
+    F --> G["Terraform plan / apply Dev"]
+    G --> H["Déploiement des artefacts et flows Kestra"]
+    H --> I["Smoke test + dbt build Dev"]
+    I --> J{"Validation réussie ?"}
+    J -->|Non| K["Arrêt et retour à une version validée"]
+    J -->|Oui| L["Approbation production"]
+    L --> M["Déploiement Prod"]
+    M --> N["Kestra — exécutions mensuelles et backfills"]
+```
+
+### Workflows à créer
+
+| Fichier | Déclencheur | Rôle |
+|---|---|---|
+| `.github/workflows/ci.yml` | `pull_request`, `push` sur main | Tests et validations statiques |
+| `.github/workflows/cd-dev.yml` | Version main validée / exécution contrôlée | Plan et déploiement Dev, smoke test |
+| `.github/workflows/cd-prod.yml` | `workflow_dispatch` + approbation | Promotion vers Prod, plan et déploiement contrôlés |
+
+Ressources officielles : [CI/CD Kestra](https://kestra.io/docs/version-control-cicd/cicd), [Workload Identity Federation pour CI/CD GCP](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines), [GitHub Actions](https://docs.github.com/actions), [dbt](https://docs.getdbt.com/), [Terraform](https://developer.hashicorp.com/terraform/docs).
 
 ## 🔄 Étapes du pipeline
 
@@ -506,16 +637,21 @@ Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret da
 - [ ] Utiliser dbt Fusion pour construire les modèles analytiques dans BigQuery.
 - [ ] Ajouter des tests de qualité et examiner leurs résultats.
 - [ ] Comparer les volumes sources et traités, et documenter les lignes rejetées.
+- [ ] Tester le chargement incrémental mensuel, le backfill 2023 et l’idempotence.
+- [ ] Mettre en place GitHub Actions : CI, déploiement Dev et promotion Prod.
 
 ## 📊 Analyses à présenter
 
 À adapter aux variables réellement disponibles dans les fichiers :
 
 - [ ] Évolution mensuelle et annuelle des montants remboursés, toutes prestations confondues puis par catégorie de prestation.
-- [ ] Comparaison des dépenses entre régimes d'assurance (régime général et régimes complémentaires présents dans la base).
+- [ ] Comparaison des dépenses entre régimes d'assurance (régime général, MSA et régimes spéciaux présents dans la base, selon le dictionnaire du millésime).
 - [ ] Répartition des dépenses par spécialité prescriptrice ou zone de prescription (CZP), si les variables sont présentes.
 - [ ] Montants dépensés, base de remboursement et montants remboursés : cohérence entre ces mesures et calcul des taux effectifs.
 - [ ] Volumes avant et après transformation, lignes rejetées et anomalies détectées.
+- [ ] Comparer les périodes 2018–2019, 2020–2021 et 2022–2025, en tenant compte des évolutions de périmètre et des nomenclatures.
+- [ ] Calculer la variation mensuelle et annuelle (en euros courants) et comparer les mêmes mois d’une année à l’autre pour tenir compte de la saisonnalité.
+- [ ] Présenter les variations par prestation et zone ; distinguer mesures de volume et de montant. Les comparaisons restent descriptives et ne démontrent pas un effet causal de la crise.
 
 > ⚠️ Présenter les résultats comme des analyses de la base ouverte utilisée, avec son millésime et son périmètre : elles décrivent des dépenses agrégées de remboursements, pas des parcours individuels de patients.
 
@@ -528,6 +664,8 @@ Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret da
 - [ ] Vérifier les ruptures de série et les changements de périmètre entre millésimes avant de comparer les années.
 - [ ] Comparer les volumes à chaque étape et distinguer les valeurs manquantes des valeurs égales à zéro.
 - [ ] Ajouter des tests dbt : unicité, non-nullité, relations et valeurs acceptées.
+- [ ] Contrôler la présence des mois attendus et les ruptures de schéma, comparer les agrégats sources/cibles au grain approprié et vérifier les résultats après backfill.
+- [ ] Mesurer les temps de traitement, la quantité de données lues et les coûts par lot ; documenter les résultats réellement observés.
 
 ## 📁 Organisation du dépôt
 
@@ -560,31 +698,42 @@ Règles : état distant verrouillé dans un bucket GCS dédié ; aucun secret da
 │       ├── staging/
 │       └── marts/
 ├── tests/
+│   ├── test_spark_transformations.py
+│   └── test_idempotence.py
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       ├── cd-dev.yml
+│       └── cd-prod.yml
 └── docs/
     ├── architecture.md
     ├── data_dictionary.md
-    └── dataset_limitations.md
+    ├── dataset_limitations.md
+    ├── historical_scope.md
+    ├── ci_cd.md
+    └── runbook.md
 ```
 
 ## ✅ Livrables portfolio
 
 - [ ] Dépôt Git avec le flow Kestra, les jobs Dataproc, le projet dbt et la configuration Terraform.
 - [ ] README avec les étapes de configuration GCP (projet, bucket, datasets, authentification) et d'exécution.
-- [ ] Infrastructure reproductible : `terraform apply` recrée l'environnement complet à partir de zéro.
+- [ ] Infrastructure reproductible : `terraform apply` provisionne les ressources décrites après initialisation du projet GCP, de l’authentification et du backend.
 - [ ] Schéma de l'architecture du pipeline.
 - [ ] Dictionnaire des variables Open Damir utilisées et de leurs définitions par millésime.
 - [ ] Résultats des tests et contrôles qualité.
 - [ ] Exemples de requêtes BigQuery et résultats analytiques.
-- [ ] Documentation des limites d'Open Damir (données agrégées, périmètre de ville, secret statistique, évolutions de variables).
+- [ ] Documentation des limites d'Open Damir (données agrégées, périmètre des prestations couvertes, secret statistique, évolutions de variables).
 - [ ] Aucun fichier de données volumineux, mot de passe ni clé de compte de service dans Git.
+- [ ] Historique 2018–2025 et manifeste des 96 partitions attendues, bilan des mois réellement chargés.
+- [ ] Preuves de chargement incrémental, de backfill et d’idempotence.
+- [ ] Workflows GitHub Actions, rapports CI, traces de déploiement Dev/Prod et procédure de reprise.
+- [ ] Benchmark Spark et suivi des coûts mesurés.
 
 ## 📌 Positionnement
 
-Projet analytique **cloud sur Google Cloud** utilisant Kestra, Dataproc, BigQuery, dbt Fusion et Terraform, appliqué à des données de santé françaises volumineuses. Il met en pratique l'infrastructure as code avec Terraform, l'ingestion et la préparation distribuées avec Spark sur Dataproc — justifiées par la volumétrie des fichiers mensuels Open Damir — puis la transformation dans BigQuery. Il complète le projet CNAM (Bruin + dbt + BigQuery + Terraform) en couvrant le provisionnement, l'orchestration et le traitement à grande échelle sur un thème de santé cohérent.
+Projet analytique **cloud sur Google Cloud** utilisant Kestra, Dataproc, BigQuery, dbt Fusion, Terraform et GitHub Actions, appliqué à des données de santé françaises volumineuses. Il met en pratique l'infrastructure as code avec Terraform, l'ingestion et la préparation distribuées avec Spark sur Dataproc — à dimensionner selon la volumétrie mesurée des fichiers mensuels Open Damir — puis la transformation dans BigQuery. Il complète le projet OpenMedic × FINESS (Bruin + Polars + GCS + BigQuery) en couvrant le provisionnement, l’orchestration et le traitement distribué, ainsi que l’industrialisation CI/CD sur un thème de santé cohérent.
 
 **Données :** Open Damir — base complète sur les dépenses d'assurance maladie interrégimes (Assurance Maladie / SNDS, via data.gouv.fr).
 
 > ⚠️ Rappel : Open Damir est une base **agrégée** de remboursements extraite du SNDS. Elle permet de travailler sur des volumes réels et volumineux, mais ne décrit pas de patients individuels et ne doit pas être interprétée comme des statistiques au niveau des personnes.
-
-
-> ⚠️ Rappel : les données sont **synthétiques** — elles permettent de se familiariser avec la structure des données de réclamations Medicare, mais ne permettent pas de tirer des conclusions fiables sur les bénéficiaires Medicare réels.
